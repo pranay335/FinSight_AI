@@ -1,0 +1,1230 @@
+import { useState, useRef, useEffect } from "react";
+import {
+  LayoutDashboard, Newspaper, Bot, Briefcase, Bell, Settings,
+  LogOut, Search, TrendingUp, TrendingDown, Zap, AlertTriangle,
+  ChevronRight, Eye, Send, Sparkles, Shield, CheckCircle, Clock,
+  Activity, Filter, ChevronDown, X, Info, RefreshCw, PieChart,
+  Users, FileText, Link, Target, Radio, BarChart2, ArrowUpRight,
+  ArrowDownRight, Download, Plus, Sliders, BookOpen, Star,
+  Calendar, Mail, Phone, MoreHorizontal, Layers, Cpu, FlaskConical,
+  TrendingUpIcon, CircleDot, HelpCircle, ChevronUp, Wand2,
+  ClipboardList, Lock, AlertCircle, UserCheck, Building2, Globe
+} from "lucide-react";
+
+// ─── Design Tokens ────────────────────────────────────────────────────────────
+const T = {
+  navy: "#0B1C3F",
+  teal: "#00BFA5",
+  teal2: "#009688",
+  white: "#FFFFFF",
+  surface: "#F4F7FB",
+  surfaceLow: "#EBF1FA",
+  outline: "rgba(216,227,240,0.4)",
+  text: "#0B1C3F",
+  textMid: "#4A5568",
+  textSoft: "#718096",
+  amber: "#F59E0B",
+  red: "#EF4444",
+  green: "#10B981",
+  blue: "#3B82F6",
+  purple: "#8B5CF6",
+  shadow: "0 2px 12px rgba(11,28,63,0.08)",
+  shadowMd: "0 4px 24px rgba(11,28,63,0.12)",
+  grad: "linear-gradient(135deg, #00BFA5 0%, #009688 100%)",
+  gradNavy: "linear-gradient(135deg, #0B1C3F 0%, #1a3a6b 100%)",
+};
+
+// ─── Global Styles ────────────────────────────────────────────────────────────
+const css = `
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:${T.surface};color:${T.text};}
+  ::-webkit-scrollbar{width:4px;height:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:${T.surfaceLow};border-radius:2px;}
+  .sora{font-family:'Sora',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .grad-btn{background:${T.grad};color:#fff;border:none;cursor:pointer;transition:filter 0.2s;}
+  .grad-btn:hover{filter:brightness(1.1);}
+  .nav-item{cursor:pointer;border-radius:10px;transition:background 0.15s,color 0.15s;}
+  .nav-item:hover{background:${T.surfaceLow};}
+  .nav-item.active{background:${T.surfaceLow};color:${T.teal};}
+  .ticker-up{color:${T.teal};}
+  .ticker-down{color:${T.red};}
+  .chip{border-radius:6px;font-size:0.6875rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;padding:3px 8px;}
+  .chip-teal{background:rgba(0,191,165,0.1);color:${T.teal};}
+  .chip-amber{background:rgba(245,158,11,0.1);color:${T.amber};}
+  .chip-red{background:rgba(239,68,68,0.08);color:${T.red};}
+  .chip-navy{background:rgba(11,28,63,0.07);color:${T.navy};}
+  .chip-blue{background:rgba(59,130,246,0.1);color:${T.blue};}
+  .chip-purple{background:rgba(139,92,246,0.1);color:${T.purple};}
+  .chip-gray{background:${T.surfaceLow};color:${T.textSoft};}
+  .card{background:#fff;border-radius:12px;box-shadow:${T.shadow};}
+  .card-featured{border-left:4px solid ${T.teal};background:${T.surfaceLow};border-radius:12px;}
+  .filter-tab{border-radius:8px;padding:6px 14px;font-size:0.84rem;font-weight:500;cursor:pointer;transition:all 0.15s;border:none;background:transparent;color:${T.textSoft};}
+  .filter-tab:hover{background:${T.surfaceLow};color:${T.navy};}
+  .filter-tab.active{background:${T.teal};color:white;}
+  .main-scroll{overflow-y:auto;height:calc(100vh - 84px);padding:28px 32px 48px;}
+  .progress-bar{height:6px;border-radius:3px;background:${T.surfaceLow};overflow:hidden;}
+  .progress-fill{height:100%;border-radius:3px;background:${T.grad};}
+  .suggest-chip{border:1px solid rgba(216,227,240,0.6);border-radius:20px;padding:6px 14px;font-size:0.8rem;cursor:pointer;background:white;color:${T.textMid};transition:all 0.15s;white-space:nowrap;}
+  .suggest-chip:hover{border-color:${T.teal};color:${T.teal};background:rgba(0,191,165,0.04);}
+  .score-high{background:${T.teal};color:white;}
+  .score-mid{background:rgba(245,158,11,0.15);color:${T.amber};}
+  .score-low{background:rgba(239,68,68,0.1);color:${T.red};}
+  .mode-tab{padding:5px 16px;border:none;border-radius:6px;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.15s;background:transparent;color:${T.textSoft};}
+  .mode-tab.active{background:${T.teal};color:white;}
+  .mode-tab:hover:not(.active){color:${T.navy};}
+  .row-hover:hover{background:rgba(0,191,165,0.03);cursor:pointer;}
+  .input-field{border:1px solid rgba(216,227,240,0.45);border-radius:10px;background:white;font-family:'Inter',sans-serif;transition:border 0.2s,box-shadow 0.2s;padding:9px 14px;font-size:0.88rem;width:100%;outline:none;color:${T.text};}
+  .input-field:focus{border-color:${T.teal};box-shadow:0 0 0 3px rgba(0,191,165,0.1);}
+  .alert-card{border-left:3px solid;border-radius:10px;}
+  .alert-critical{border-color:${T.red};background:rgba(239,68,68,0.04);}
+  .alert-warn{border-color:${T.amber};background:rgba(245,158,11,0.04);}
+  .alert-info{border-color:${T.teal};background:rgba(0,191,165,0.04);}
+  @keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.4}}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:${T.teal};display:inline-block;animation:pulse-dot 2s infinite;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in{animation:fadeIn 0.3s ease forwards;}
+  .range-input{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:${T.surfaceLow};outline:none;}
+  .range-input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:${T.grad};cursor:pointer;box-shadow:0 1px 4px rgba(0,191,165,0.4);}
+  .client-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:10px;cursor:pointer;transition:background 0.15s;}
+  .client-row:hover{background:${T.surface};}
+  .risk-badge{border-radius:20px;padding:3px 10px;font-size:0.72rem;font-weight:700;letter-spacing:0.03em;}
+  .donut-ring{transform-origin:center;transition:stroke-dashoffset 0.6s ease;}
+  @keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+  .slide-in{animation:slideIn 0.3s ease forwards;}
+  .notification-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:${T.red};border:1.5px solid white;}
+`;
+
+// ─── Tickers ──────────────────────────────────────────────────────────────────
+const tickers = [
+  { label: "NIFTY 50", val: "22,096.75", chg: "+0.82%", up: true },
+  { label: "SENSEX", val: "72,708.16", chg: "+0.75%", up: true },
+  { label: "RELIANCE", val: "2,984.30", chg: "-1.28%", up: false },
+  { label: "HDFC BANK", val: "1,442.20", chg: "+0.80%", up: true },
+  { label: "INFOSYS", val: "1,621.55", chg: "+1.14%", up: true },
+  { label: "NIFTY IT", val: "38,241.80", chg: "+1.30%", up: true },
+];
+
+function TickerBar() {
+  return (
+    <div style={{ background: T.navy, height: 36, display: "flex", alignItems: "center", padding: "0 24px", gap: 32, overflow: "hidden", flexShrink: 0 }}>
+      {tickers.map((t) => (
+        <span key={t.label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.75rem", whiteSpace: "nowrap" }}>
+          <span style={{ color: "rgba(255,255,255,0.45)", letterSpacing: "0.05em", fontWeight: 600, fontSize: "0.67rem" }}>{t.label}</span>
+          <span className="mono" style={{ color: "white", fontWeight: 600 }}>{t.val}</span>
+          <span className={t.up ? "ticker-up" : "ticker-down"} style={{ display: "flex", alignItems: "center", gap: 2, fontWeight: 600, fontSize: "0.73rem" }}>
+            {t.up ? <TrendingUp size={10} /> : <TrendingDown size={10} />}{t.chg}
+          </span>
+        </span>
+      ))}
+      <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
+        <span className="live-dot" />
+        <span style={{ color: T.teal, fontSize: "0.68rem", fontWeight: 600, letterSpacing: "0.05em" }}>LIVE DATA FEED</span>
+      </span>
+    </div>
+  );
+}
+
+// ─── Top Nav ──────────────────────────────────────────────────────────────────
+function TopNav({ page, onPage, mode, onMode, onUserSwitch }) {
+  return (
+    <div style={{ background: T.white, height: 48, display: "flex", alignItems: "center", padding: "0 20px", gap: 0, borderBottom: `1px solid rgba(216,227,240,0.35)`, flexShrink: 0, zIndex: 10 }}>
+      {/* Logo */}
+      <span style={{ fontFamily: "Sora", fontWeight: 800, fontSize: "1.1rem", marginRight: 20, whiteSpace: "nowrap" }}>
+        <span style={{ color: T.teal }}>Fin</span>Sight <span style={{ color: T.teal, fontSize: "0.8rem", fontWeight: 600 }}>AI</span>
+      </span>
+      {/* Mode tabs */}
+      <div style={{ display: "flex", gap: 2, background: T.surface, borderRadius: 8, padding: 3, marginRight: 20 }}>
+        {["Retail", "Advisor", "PM"].map((m) => (
+          <button key={m} className={`mode-tab${mode === m ? " active" : ""}`} onClick={() => onMode(m)}>{m}</button>
+        ))}
+      </div>
+      {/* Search */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, background: T.surface, borderRadius: 8, padding: "5px 14px", border: `1px solid rgba(216,227,240,0.4)`, flex: "0 0 260px" }}>
+        <Search size={13} color={T.textSoft} />
+        <input placeholder="Search clients, markets, or ask AI..." style={{ border: "none", background: "transparent", fontSize: "0.82rem", outline: "none", color: T.text, width: "100%" }} />
+      </div>
+      {/* ASK AI button */}
+      <button className="grad-btn" style={{ borderRadius: 8, padding: "6px 16px", fontWeight: 700, fontSize: "0.8rem", marginLeft: 12, display: "flex", alignItems: "center", gap: 6, letterSpacing: "0.04em" }}
+        onClick={() => onPage("research")}>
+        <Bot size={13} /> ASK AI
+      </button>
+      <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10 }}>
+        {/* Added user button */}
+        <button
+          onClick={() => onUserSwitch?.("retail")}
+          style={{ border: `1px solid rgba(216,227,240,0.7)`, background: '#fff', borderRadius: 8, height: 32, padding: "0 10px", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}
+        >
+          <UserCheck size={13} color={T.teal} />
+          <span style={{ fontSize: "0.76rem", fontWeight: 700, color: T.navy }}>Advisor User</span>
+          <ChevronDown size={11} color={T.textSoft} />
+        </button>
+        <button style={{ position: "relative", border: "none", background: T.surface, borderRadius: 8, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+          <Bell size={15} color={T.textMid} /><span className="notification-dot" />
+        </button>
+        <button style={{ border: "none", background: T.surface, borderRadius: 8, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+          <Settings size={15} color={T.textMid} />
+        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 10px", borderLeft: `1px solid rgba(216,227,240,0.4)` }}>
+          <div>
+            <div style={{ fontSize: "0.75rem", fontWeight: 700, color: T.navy, lineHeight: 1.2 }}>JD. Analyst</div>
+            <div style={{ fontSize: "0.65rem", color: T.textSoft, letterSpacing: "0.04em" }}>FINANCIAL ADVISOR</div>
+          </div>
+          <div style={{ width: 30, height: 30, borderRadius: "50%", background: T.gradNavy, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span style={{ color: T.teal, fontSize: "0.75rem", fontWeight: 700, fontFamily: "Sora" }}>JD</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Sidebar ──────────────────────────────────────────────────────────────────
+const navItems = [
+  { id: "dashboard", label: "Overview", icon: LayoutDashboard },
+  { id: "clients", label: "Client Management", icon: Users },
+  { id: "research", label: "AI Research", icon: Bot },
+  { id: "builder", label: "Portfolio Builder", icon: Layers },
+  { id: "reports", label: "Reports", icon: FileText },
+  { id: "compliance", label: "Compliance", icon: Shield },
+  { id: "marketintel", label: "Market Intel", icon: Newspaper },
+];
+
+function Sidebar({ page, onPage }) {
+  return (
+    <div style={{ width: 220, background: T.white, height: "100vh", display: "flex", flexDirection: "column", padding: "18px 12px 16px", borderRight: `1px solid rgba(216,227,240,0.35)`, flexShrink: 0, position: "fixed", left: 0, top: 0, zIndex: 50 }}>
+      <div style={{ padding: "0 8px 18px" }}>
+        <div style={{ fontFamily: "Sora", fontWeight: 800, fontSize: "1.1rem" }}>
+          <span style={{ color: T.teal }}>Fin</span>Sight <span style={{ color: T.teal, fontSize: "0.72rem" }}>AI</span>
+        </div>
+      </div>
+      {/* Advisor identity */}
+      <div style={{ padding: "0 8px 16px", borderBottom: `1px solid rgba(216,227,240,0.3)`, marginBottom: 10 }}>
+        <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 4 }}>ADVISOR</div>
+        <div style={{ fontWeight: 700, fontSize: "0.88rem" }}>Welcome back</div>
+        <div style={{ fontSize: "0.78rem", marginTop: 2 }}>
+          AUM: <span className="mono" style={{ color: T.teal, fontWeight: 700 }}>₹24.7Cr</span>
+          <span style={{ color: T.teal, marginLeft: 4, fontSize: "0.73rem" }}>(+2.4%)</span>
+        </div>
+      </div>
+      <nav style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
+        {navItems.map(({ id, label, icon: Icon }) => (
+          <button key={id} className={`nav-item${page === id ? " active" : ""}`}
+            onClick={() => onPage(id)}
+            style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", border: "none", background: page === id ? T.surfaceLow : "transparent", color: page === id ? T.teal : T.textMid, fontWeight: page === id ? 600 : 400, fontSize: "0.875rem", textAlign: "left", width: "100%" }}>
+            <Icon size={17} />
+            {label}
+            {id === "compliance" && <span style={{ marginLeft: "auto", background: T.amber, color: "white", borderRadius: "10px", fontSize: "0.63rem", padding: "1px 6px", fontWeight: 700 }}>2</span>}
+            {id === "clients" && <span style={{ marginLeft: "auto", background: T.teal, color: "white", borderRadius: "10px", fontSize: "0.63rem", padding: "1px 6px", fontWeight: 700 }}>18</span>}
+          </button>
+        ))}
+      </nav>
+      {/* Upgrade */}
+      <button className="grad-btn" style={{ borderRadius: 10, padding: "10px 14px", fontWeight: 700, fontSize: "0.8rem", letterSpacing: "0.04em", marginBottom: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+        <Zap size={13} fill="white" /> UPGRADE TO PRO
+      </button>
+      <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
+        <button className="nav-item" style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", border: "none", background: "transparent", color: T.textSoft, fontSize: "0.85rem", cursor: "pointer", width: "100%" }}>
+          <HelpCircle size={16} /> Help Center
+        </button>
+        <button className="nav-item" style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", border: "none", background: "transparent", color: T.textSoft, fontSize: "0.85rem", cursor: "pointer", width: "100%" }}>
+          <LogOut size={16} /> Logout
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Candlestick Chart SVG ────────────────────────────────────────────────────
+function CandlestickChart() {
+  const candles = [
+    { o: 70, h: 85, l: 62, c: 80, up: true },
+    { o: 80, h: 95, l: 74, c: 90, up: true },
+    { o: 90, h: 92, l: 65, c: 68, up: false },
+    { o: 68, h: 78, l: 60, c: 75, up: true },
+    { o: 75, h: 110, l: 70, c: 105, up: true },
+    { o: 105, h: 112, l: 85, c: 88, up: false },
+    { o: 88, h: 100, l: 82, c: 96, up: true },
+    { o: 96, h: 130, l: 90, c: 125, up: true },
+  ];
+  const W = 620, H = 220, pad = 20, candleW = 50, gap = 26;
+  const maxH = 135, minL = 55, range = maxH - minL;
+  const scaleY = (v) => pad + (1 - (v - minL) / range) * (H - 2 * pad);
+
+  return (
+    <div style={{ background: T.navy, borderRadius: 12, padding: "16px 20px 12px", position: "relative", overflow: "hidden" }}>
+      {/* Grid lines */}
+      <div style={{ position: "absolute", inset: 0, backgroundImage: `repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 80px)`, borderRadius: 12 }} />
+      {/* Price label */}
+      <div style={{ marginBottom: 10, position: "relative" }}>
+        <div style={{ fontSize: "0.65rem", color: "rgba(255,255,255,0.4)", letterSpacing: "0.05em", fontWeight: 600, marginBottom: 2 }}>PRICE</div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+          <span className="mono" style={{ color: "white", fontSize: "1.5rem", fontWeight: 700 }}>2,984.50</span>
+          <span style={{ color: T.teal, fontWeight: 600, fontSize: "0.85rem" }}>+1.24%</span>
+        </div>
+      </div>
+      <svg width="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" style={{ display: "block" }}>
+        {candles.map((c, i) => {
+          const x = pad + i * (candleW + gap) + candleW / 2;
+          const bodyTop = scaleY(Math.max(c.o, c.c));
+          const bodyBot = scaleY(Math.min(c.o, c.c));
+          const bodyH = Math.max(bodyBot - bodyTop, 2);
+          const color = c.up ? T.teal : "#c0392b";
+          const bodyColor = c.up ? T.teal : "#8B2020";
+          return (
+            <g key={i}>
+              {/* Wick */}
+              <line x1={x} y1={scaleY(c.h)} x2={x} y2={scaleY(c.l)} stroke={color} strokeWidth={1.5} opacity={0.7} />
+              {/* Body */}
+              <rect x={x - candleW / 2} y={bodyTop} width={candleW} height={bodyH} fill={bodyColor} rx={2} opacity={0.9} />
+            </g>
+          );
+        })}
+      </svg>
+      {/* Time labels */}
+      <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 10px 0", opacity: 0.4 }}>
+        {["9:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "1:00"].map((t) => (
+          <span key={t} style={{ fontSize: "0.65rem", color: "white", fontFamily: "JetBrains Mono" }}>{t}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Donut Chart ──────────────────────────────────────────────────────────────
+function DonutChart({ value, max = 100, size = 110, label, sublabel }) {
+  const r = 42, cx = size / 2, cy = size / 2;
+  const circ = 2 * Math.PI * r;
+  const filled = (value / max) * circ;
+  return (
+    <div style={{ position: "relative", width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke={T.surfaceLow} strokeWidth={10} />
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="url(#donutGrad)" strokeWidth={10}
+          strokeDasharray={`${filled} ${circ - filled}`}
+          strokeDashoffset={circ * 0.25} strokeLinecap="round" />
+        <defs>
+          <linearGradient id="donutGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={T.teal} /><stop offset="100%" stopColor={T.teal2} />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+        <span className="mono" style={{ fontSize: "0.65rem", color: T.textSoft, fontWeight: 600, letterSpacing: "0.04em" }}>{sublabel}</span>
+        <span className="mono" style={{ fontSize: "1.15rem", fontWeight: 700, color: T.navy, lineHeight: 1.2 }}>{label}</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── Mini Bar Chart SVG ───────────────────────────────────────────────────────
+function MiniBar({ data, color = T.teal }) {
+  const max = Math.max(...data);
+  const W = 80, H = 32, bw = 8, gap = 4;
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+      {data.map((v, i) => {
+        const h = (v / max) * (H - 4);
+        return <rect key={i} x={i * (bw + gap)} y={H - h} width={bw} height={h} rx={2} fill={color} opacity={i === data.length - 1 ? 1 : 0.4} />;
+      })}
+    </svg>
+  );
+}
+
+// ─── DASHBOARD PAGE ───────────────────────────────────────────────────────────
+function DashboardPage({ onPage }) {
+  const [notifVisible, setNotifVisible] = useState(true);
+
+  const riskMetrics = [
+    { label: "VAR (95%)", val: "-2.34%", pos: false, dot: T.teal },
+    { label: "SHARPE RATIO", val: "1.82", pos: true, dot: T.teal },
+    { label: "BETA", val: "0.91", pos: null, dot: T.teal },
+    { label: "MAX DRAWDOWN", val: "-8.2%", pos: false, dot: T.red },
+    { label: "ALPHA", val: "+3.1%", pos: true, dot: T.teal, featured: true },
+  ];
+
+  const topClients = [
+    { name: "Vikram Nair", aum: "₹4.2Cr", return: "+8.4%", risk: "Aggressive", color: "#3B82F6" },
+    { name: "Priya Sharma", aum: "₹3.7Cr", return: "+5.2%", risk: "Moderate", color: T.teal },
+    { name: "Rajan Mehta", aum: "₹2.9Cr", return: "-1.3%", risk: "Conservative", color: T.amber },
+    { name: "Ananya Iyer", aum: "₹2.4Cr", return: "+3.8%", risk: "Moderate", color: T.teal },
+  ];
+
+  const sectors = [
+    { name: "Technology", pct: 28, color: T.blue },
+    { name: "Banking", pct: 22, color: T.teal },
+    { name: "Consumer", pct: 15, color: T.purple },
+    { name: "Energy", pct: 20, color: T.amber },
+    { name: "Pharma", pct: 15, color: T.green },
+  ];
+
+  const scenarios = [
+    { label: "RBI Rate Hike 0.5%", impact: "+1.2% Risk", up: true },
+    { label: "Global Oil Spike", impact: "-2.4% Port.", up: false },
+  ];
+
+  return (
+    <div className="main-scroll fade-in">
+      {/* Risk Metrics Row */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, marginBottom: 24 }}>
+        {riskMetrics.map((m) => (
+          <div key={m.label} className={m.featured ? "card-featured" : "card"} style={{ padding: "16px 18px" }}>
+            <div style={{ fontSize: "0.63rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 6 }}>{m.label}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span className="mono" style={{ fontSize: "1.35rem", fontWeight: 700, color: m.pos === true ? T.teal : m.pos === false ? T.red : T.navy }}>{m.val}</span>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: m.dot, flexShrink: 0 }} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 20, marginBottom: 20 }}>
+        {/* Live Market Analysis */}
+        <div className="card" style={{ padding: 20 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <div className="sora" style={{ fontWeight: 700, fontSize: "1.25rem" }}>Live Market Analysis</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, border: `1px solid rgba(216,227,240,0.5)`, borderRadius: 8, padding: "4px 12px" }}>
+                <Search size={12} color={T.textSoft} />
+                <span style={{ fontSize: "0.82rem", fontWeight: 600, color: T.textMid }}>RELIANCE.NS</span>
+                <ChevronDown size={12} color={T.textSoft} />
+              </div>
+              {["1m", "5m", "1D", "1W", "1M"].map((t) => (
+                <button key={t} style={{ border: "none", background: t === "1D" ? T.navy : "transparent", color: t === "1D" ? "white" : T.textSoft, borderRadius: 5, padding: "3px 8px", fontSize: "0.75rem", fontWeight: 600, cursor: "pointer" }}>{t}</button>
+              ))}
+            </div>
+          </div>
+          <CandlestickChart />
+          {/* Insight Engine */}
+          <div style={{ marginTop: 16, border: `1px solid rgba(216,227,240,0.4)`, borderRadius: 12, padding: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+              <div style={{ width: 32, height: 32, borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Bot size={14} color="white" />
+              </div>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: "0.88rem" }}>Insight Engine</div>
+                <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.04em" }}>ASK AI ABOUT THIS MARKET SEGMENT</div>
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, border: `1px solid rgba(216,227,240,0.4)`, borderRadius: 10, padding: "8px 14px", background: T.surface }}>
+                <Sparkles size={13} color={T.teal} />
+                <input placeholder="Ask AI about this chart, trends, or predictions..." style={{ flex: 1, border: "none", background: "transparent", fontSize: "0.85rem", outline: "none", color: T.textMid }} />
+              </div>
+              <button className="grad-btn" style={{ borderRadius: 8, padding: "8px 18px", fontWeight: 700, fontSize: "0.82rem", letterSpacing: "0.04em" }} onClick={() => onPage("research")}>ANALYZE</button>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+              <span style={{ fontSize: "0.72rem", color: T.textSoft, fontWeight: 600, letterSpacing: "0.04em" }}>QUICK COMMANDS:</span>
+              {["Show RSI for Reliance", "Predict Next Resistance", "Compare with Index"].map((q) => (
+                <button key={q} className="suggest-chip" style={{ fontSize: "0.75rem", padding: "4px 10px" }}>{q}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right panel: client summary + scenario lab */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {/* AUM Summary */}
+          <div className="card" style={{ padding: 18 }}>
+            <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 12 }}>AUM OVERVIEW</div>
+            <div className="mono" style={{ fontSize: "1.7rem", fontWeight: 700, color: T.navy }}>₹24.7Cr</div>
+            <div style={{ color: T.teal, fontWeight: 600, fontSize: "0.82rem", marginBottom: 14 }}>+2.4% this month</div>
+            <div style={{ display: "flex", gap: 16 }}>
+              {[["18", "Clients"], ["6", "Portfolios"], ["3", "Pending"]].map(([v, l]) => (
+                <div key={l}>
+                  <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 700, color: T.navy }}>{v}</div>
+                  <div style={{ fontSize: "0.72rem", color: T.textSoft }}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Scenario Lab */}
+          <div className="card" style={{ padding: 18 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+              <div style={{ fontWeight: 700, fontSize: "0.95rem", fontFamily: "Sora" }}>Scenario Lab</div>
+              <span className="chip chip-teal">ACTIVE</span>
+            </div>
+            {scenarios.map((s) => (
+              <div key={s.label} style={{ marginBottom: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
+                  <span style={{ fontSize: "0.83rem", fontWeight: 500 }}>{s.label}</span>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: s.up ? T.teal : T.red }}>{s.impact}</span>
+                </div>
+                <div className="progress-bar">
+                  <div style={{ height: "100%", borderRadius: 3, background: s.up ? T.teal : T.red, width: s.up ? "55%" : "35%" }} />
+                </div>
+              </div>
+            ))}
+            <button style={{ width: "100%", marginTop: 8, border: `1px solid ${T.teal}`, background: "transparent", color: T.teal, borderRadius: 8, padding: "9px", fontWeight: 600, fontSize: "0.82rem", cursor: "pointer" }}>
+              Launch Full Simulation
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom row */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+        {/* Sector Allocation */}
+        <div className="card" style={{ padding: 22 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+            <div className="sora" style={{ fontWeight: 700, fontSize: "1.05rem" }}>Portfolio Sector Allocation</div>
+            <span style={{ fontSize: "0.78rem", color: T.textSoft }}>Benchmark: Nifty 500</span>
+          </div>
+          <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
+            {sectors.slice(0, 3).map((s) => (
+              <div key={s.name} style={{ flex: 1, background: s.color, borderRadius: 8, padding: "12px 14px" }}>
+                <div style={{ color: "rgba(255,255,255,0.85)", fontSize: "0.78rem", fontWeight: 600, marginBottom: 6 }}>{s.name}</div>
+                <div className="mono" style={{ color: "white", fontSize: "1.3rem", fontWeight: 700 }}>{s.pct}%</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ background: "rgba(239,68,68,0.05)", border: `1px solid rgba(239,68,68,0.15)`, borderRadius: 8, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+            <AlertTriangle size={14} color={T.red} />
+            <p style={{ fontSize: "0.82rem", color: T.textMid }}>
+              <strong>Tech Exposure High.</strong> Rebalance suggested to mitigate sector risk.
+            </p>
+          </div>
+        </div>
+
+        {/* Portfolio Optimizer */}
+        <div className="card" style={{ padding: 22 }}>
+          <div className="sora" style={{ fontWeight: 700, fontSize: "1.05rem", marginBottom: 16 }}>Portfolio Optimizer</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+            <div>
+              <div style={{ marginBottom: 14 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                  <span style={{ fontSize: "0.83rem", color: T.textMid }}>Risk Tolerance</span>
+                  <span style={{ fontSize: "0.83rem", fontWeight: 600, color: T.teal }}>Moderate-High</span>
+                </div>
+                <input type="range" className="range-input" min={0} max={100} defaultValue={65} />
+                <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
+                  <span style={{ fontSize: "0.67rem", color: T.textSoft }}>CONSERVATIVE</span>
+                  <span style={{ fontSize: "0.67rem", color: T.textSoft }}>AGGRESSIVE</span>
+                </div>
+              </div>
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                  <span style={{ fontSize: "0.83rem", color: T.textMid }}>Target Return</span>
+                  <span style={{ fontSize: "0.83rem", fontWeight: 600, color: T.teal }}>14.5% p.a.</span>
+                </div>
+                <input type="range" className="range-input" min={0} max={100} defaultValue={50} />
+              </div>
+              <button className="grad-btn" style={{ borderRadius: 8, padding: "10px 16px", fontWeight: 700, fontSize: "0.82rem", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                <Wand2 size={13} /> Optimize Portfolio
+              </button>
+            </div>
+            <div>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
+                <DonutChart value={214} max={300} size={110} label="2.14" sublabel="SHARPE" />
+              </div>
+              <div>
+                <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>Rebalancing Strategy</div>
+                {[["Large Cap", "38%", false], ["Mid Cap", "22%", true], ["Gold ETF", "18%", true]].map(([a, r, up]) => (
+                  <div key={a} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: `1px solid rgba(216,227,240,0.2)`, fontSize: "0.82rem" }}>
+                    <span style={{ color: T.textMid }}>{a}</span>
+                    <span style={{ fontWeight: 700, color: up ? T.teal : T.red }}>{r} {up ? "↑" : "↓"}</span>
+                  </div>
+                ))}
+                <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                  <button className="grad-btn" style={{ flex: 1, borderRadius: 8, padding: "7px", fontWeight: 700, fontSize: "0.8rem" }}>Apply</button>
+                  <button style={{ flex: 1, border: `1px solid rgba(216,227,240,0.5)`, background: "white", borderRadius: 8, padding: "7px", fontWeight: 600, fontSize: "0.8rem", cursor: "pointer", color: T.textMid }}>Export</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Floating notification */}
+      {notifVisible && (
+        <div style={{ position: "fixed", bottom: 28, right: 28, background: "white", borderRadius: 12, padding: "14px 18px", boxShadow: T.shadowMd, display: "flex", alignItems: "flex-start", gap: 12, maxWidth: 280, zIndex: 100 }} className="slide-in">
+          <div style={{ width: 34, height: 34, borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <Bot size={14} color="white" />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 700, fontSize: "0.85rem", marginBottom: 3 }}>Market Opportunity Detected</div>
+            <p style={{ fontSize: "0.78rem", color: T.textSoft, lineHeight: 1.5 }}>Crude oil prices dipping. Check potential impacts on Paint sector holdings.</p>
+          </div>
+          <button onClick={() => setNotifVisible(false)} style={{ border: "none", background: "transparent", cursor: "pointer", color: T.textSoft, padding: 0, flexShrink: 0 }}><X size={14} /></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── CLIENT MANAGEMENT ────────────────────────────────────────────────────────
+function ClientsPage() {
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState(null);
+
+  const clients = [
+    { id: 1, name: "Vikram Nair", email: "v.nair@corp.in", phone: "+91 98111 22333", aum: "₹4.2Cr", return: "+8.4%", up: true, risk: "Aggressive", riskColor: T.red, status: "Active", joined: "Jan 2022", sectors: ["Tech 42%", "Banking 28%", "Pharma 30%"], sharpe: "2.1", portfolios: 2, lastContact: "2 days ago" },
+    { id: 2, name: "Priya Sharma", email: "p.sharma@gmail.com", phone: "+91 99887 66554", aum: "₹3.7Cr", return: "+5.2%", up: true, risk: "Moderate", riskColor: T.teal, status: "Active", joined: "Mar 2021", sectors: ["MF 50%", "Equity 30%", "Bonds 20%"], sharpe: "1.87", portfolios: 3, lastContact: "Today" },
+    { id: 3, name: "Rajan Mehta", email: "rajan.m@biz.co", phone: "+91 94400 55667", aum: "₹2.9Cr", return: "-1.3%", up: false, risk: "Conservative", riskColor: T.blue, status: "Review Needed", joined: "Jul 2020", sectors: ["Bonds 60%", "FD 20%", "Equity 20%"], sharpe: "0.92", portfolios: 1, lastContact: "1 week ago" },
+    { id: 4, name: "Ananya Iyer", email: "ananya.iyer@it.com", phone: "+91 97700 11223", aum: "₹2.4Cr", return: "+3.8%", up: true, risk: "Moderate", riskColor: T.teal, status: "Active", joined: "Sep 2022", sectors: ["Tech 35%", "Consumer 35%", "MF 30%"], sharpe: "1.62", portfolios: 2, lastContact: "3 days ago" },
+    { id: 5, name: "Suresh Babu", email: "s.babu@family.in", phone: "+91 90011 44556", aum: "₹1.8Cr", return: "+2.1%", up: true, risk: "Conservative", riskColor: T.blue, status: "Onboarding", joined: "Feb 2024", sectors: ["Bonds 70%", "Gold 20%", "Equity 10%"], sharpe: "1.12", portfolios: 1, lastContact: "Yesterday" },
+    { id: 6, name: "Meera Pillai", email: "m.pillai@ventures.io", phone: "+91 88900 33445", aum: "₹3.1Cr", return: "+6.7%", up: true, risk: "Aggressive", riskColor: T.red, status: "Active", joined: "Nov 2021", sectors: ["Smallcap 40%", "Tech 35%", "Crypto 25%"], sharpe: "2.34", portfolios: 3, lastContact: "Today" },
+  ];
+
+  const filtered = clients.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()));
+  const sel = clients.find((c) => c.id === selected);
+
+  return (
+    <div className="main-scroll fade-in" style={{ padding: "28px 0 48px" }}>
+      <div style={{ padding: "0 32px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div>
+          <div className="sora" style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: 4 }}>Client Management</div>
+          <p style={{ color: T.textSoft, fontSize: "0.88rem" }}>18 active clients · ₹24.7Cr AUM</p>
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button style={{ border: `1px solid rgba(216,227,240,0.5)`, background: T.white, borderRadius: 8, padding: "9px 16px", fontWeight: 600, fontSize: "0.84rem", cursor: "pointer", color: T.textMid, display: "flex", alignItems: "center", gap: 7 }}>
+            <Filter size={13} /> Filter
+          </button>
+          <button className="grad-btn" style={{ borderRadius: 8, padding: "9px 16px", fontWeight: 700, fontSize: "0.84rem", display: "flex", alignItems: "center", gap: 7 }}>
+            <Plus size={14} /> Add Client
+          </button>
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: selected ? "1fr 340px" : "1fr", gap: 0 }}>
+        {/* List */}
+        <div style={{ padding: "0 32px" }}>
+          {/* Search */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8, background: T.white, border: `1px solid rgba(216,227,240,0.4)`, borderRadius: 10, padding: "9px 14px", marginBottom: 16, boxShadow: T.shadow }}>
+            <Search size={14} color={T.textSoft} />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search clients by name, email, or risk profile..." style={{ flex: 1, border: "none", outline: "none", fontSize: "0.87rem", background: "transparent" }} />
+          </div>
+          {/* Table header */}
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr 80px", gap: 10, padding: "8px 16px", marginBottom: 4 }}>
+            {["CLIENT", "AUM", "RETURNS", "RISK", "STATUS", ""].map((h) => (
+              <span key={h} style={{ fontSize: "0.67rem", color: T.textSoft, fontWeight: 700, letterSpacing: "0.05em" }}>{h}</span>
+            ))}
+          </div>
+          {filtered.map((c) => (
+            <div key={c.id} onClick={() => setSelected(selected === c.id ? null : c.id)}
+              style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr 80px", gap: 10, padding: "13px 16px", background: selected === c.id ? T.surfaceLow : T.white, borderRadius: 10, marginBottom: 8, cursor: "pointer", transition: "background 0.15s", boxShadow: T.shadow, alignItems: "center", borderLeft: selected === c.id ? `3px solid ${T.teal}` : "3px solid transparent" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: c.riskColor + "22", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.75rem", color: c.riskColor, fontFamily: "Sora", flexShrink: 0 }}>
+                  {c.name.split(" ").map((n) => n[0]).join("")}
+                </div>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: "0.88rem" }}>{c.name}</div>
+                  <div style={{ fontSize: "0.73rem", color: T.textSoft }}>{c.email}</div>
+                </div>
+              </div>
+              <div className="mono" style={{ fontWeight: 700, fontSize: "0.9rem" }}>{c.aum}</div>
+              <div style={{ fontWeight: 700, fontSize: "0.88rem", color: c.up ? T.teal : T.red }}>{c.return}</div>
+              <span className="risk-badge" style={{ background: c.riskColor + "18", color: c.riskColor, fontSize: "0.72rem" }}>{c.risk}</span>
+              <span className="chip" style={{ background: c.status === "Active" ? "rgba(16,185,129,0.1)" : c.status === "Onboarding" ? "rgba(59,130,246,0.1)" : "rgba(245,158,11,0.1)", color: c.status === "Active" ? T.green : c.status === "Onboarding" ? T.blue : T.amber }}>{c.status}</span>
+              <button style={{ border: "none", background: "transparent", color: T.teal, fontWeight: 600, fontSize: "0.78rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 3 }}>
+                View <ChevronRight size={12} />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* Client Detail Panel */}
+        {sel && (
+          <div style={{ padding: "0 24px 0 0" }} className="slide-in">
+            <div className="card" style={{ padding: 20 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
+                <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                  <div style={{ width: 44, height: 44, borderRadius: 12, background: sel.riskColor + "22", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "0.9rem", color: sel.riskColor, fontFamily: "Sora" }}>
+                    {sel.name.split(" ").map((n) => n[0]).join("")}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>{sel.name}</div>
+                    <span className="chip chip-teal" style={{ marginTop: 2, display: "inline-block" }}>Client since {sel.joined}</span>
+                  </div>
+                </div>
+                <button onClick={() => setSelected(null)} style={{ border: "none", background: T.surface, borderRadius: 6, width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><X size={13} color={T.textSoft} /></button>
+              </div>
+              {/* Contact */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 7, marginBottom: 16 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem", color: T.textSoft }}>
+                  <Mail size={12} color={T.teal} />{sel.email}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem", color: T.textSoft }}>
+                  <Phone size={12} color={T.teal} />{sel.phone}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem", color: T.textSoft }}>
+                  <Clock size={12} color={T.teal} />Last contact: {sel.lastContact}
+                </div>
+              </div>
+              {/* Metrics */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
+                {[["AUM", sel.aum], ["Returns", sel.return], ["Sharpe", sel.sharpe], ["Portfolios", sel.portfolios]].map(([l, v]) => (
+                  <div key={l} style={{ background: T.surface, borderRadius: 8, padding: "10px 12px" }}>
+                    <div style={{ fontSize: "0.67rem", color: T.textSoft, fontWeight: 600, letterSpacing: "0.04em", marginBottom: 4 }}>{l.toUpperCase()}</div>
+                    <div className="mono" style={{ fontWeight: 700, fontSize: "0.95rem", color: T.navy }}>{v}</div>
+                  </div>
+                ))}
+              </div>
+              {/* Sectors */}
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ fontSize: "0.68rem", color: T.textSoft, fontWeight: 600, letterSpacing: "0.05em", marginBottom: 8 }}>SECTOR EXPOSURE</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {sel.sectors.map((s) => (
+                    <span key={s} className="chip chip-gray">{s}</span>
+                  ))}
+                </div>
+              </div>
+              {/* Actions */}
+              <div style={{ display: "flex", gap: 8 }}>
+                <button className="grad-btn" style={{ flex: 1, borderRadius: 8, padding: "9px", fontWeight: 600, fontSize: "0.82rem", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                  <Sparkles size={12} /> AI Analysis
+                </button>
+                <button style={{ flex: 1, border: `1px solid rgba(216,227,240,0.5)`, background: T.white, borderRadius: 8, padding: "9px", fontWeight: 600, fontSize: "0.82rem", cursor: "pointer", color: T.textMid }}>
+                  View Portfolio
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── AI RESEARCH ──────────────────────────────────────────────────────────────
+function ResearchPage() {
+  const [input, setInput] = useState("");
+  const [activeTab, setActiveTab] = useState("chat");
+  const [messages, setMessages] = useState([
+    { role: "ai", content: "Hello! I'm your AI Research Assistant. I have access to real-time market data, SEC filings, policy drafts, and your full client portfolio data. What would you like to analyze today?", sub: null },
+    { role: "user", content: "Analyze the impact of the RBI rate hike on my client Priya Sharma's bond-heavy portfolio." },
+    { role: "ai", content: `Based on Priya's current allocation (50% MF, 30% equity, 20% bonds), a <teal>25bps RBI rate hike</teal> would have a <b>moderate negative impact</b> on her bond holdings — estimated <b>-1.4% NAV reduction</b> on bond funds. However, her equity portion in <teal>Banking sector stocks</teal> may gain 2-3% as rate hike signals growth confidence.`, citations: ["RBI Monetary Policy Statement", "SEBI Bond Duration Guidelines"] },
+    { role: "suspicious", title: "Conflicting Report Detected", content: `A circulating social media post claiming "RBI to cut rates by 100bps" has a credibility score of 8/100. Source is unverified.` },
+  ]);
+
+  const researchTopics = [
+    { tag: "SECTOR ANALYSIS", title: "Green Energy Subsidy: Portfolio Impact", time: "Today", score: 94 },
+    { tag: "MACRO", title: "RBI Policy Shift & Bond Market Outlook", time: "Yesterday", score: 88 },
+    { tag: "STOCK RESEARCH", title: "RELIANCE Q3 Deep Dive", time: "2 days ago", score: 91 },
+  ];
+
+  const renderMsg = (msg, i) => {
+    if (msg.role === "suspicious") return (
+      <div key={i} style={{ background: "rgba(239,68,68,0.05)", border: "1px solid rgba(239,68,68,0.15)", borderRadius: 12, padding: 14, display: "flex", gap: 12, maxWidth: "85%" }}>
+        <AlertTriangle size={16} color={T.red} style={{ flexShrink: 0, marginTop: 2 }} />
+        <div>
+          <div style={{ fontWeight: 700, color: T.red, marginBottom: 3, fontSize: "0.87rem" }}>{msg.title}</div>
+          <p style={{ fontSize: "0.82rem", color: T.textMid, lineHeight: 1.5 }}>{msg.content}</p>
+        </div>
+      </div>
+    );
+    if (msg.role === "user") return (
+      <div key={i} style={{ display: "flex", justifyContent: "flex-end" }}>
+        <div style={{ background: T.navy, color: "white", borderRadius: "12px 0 12px 12px", padding: "11px 16px", maxWidth: "72%", fontSize: "0.88rem", lineHeight: 1.5 }}>{msg.content}</div>
+      </div>
+    );
+    return (
+      <div key={i} style={{ display: "flex", gap: 12 }}>
+        <div style={{ width: 34, height: 34, borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <Bot size={14} color="white" />
+        </div>
+        <div style={{ maxWidth: "80%", background: T.white, borderRadius: "0 12px 12px 12px", padding: "13px 16px", boxShadow: T.shadow }}>
+          <p style={{ fontSize: "0.88rem", lineHeight: 1.6 }}
+            dangerouslySetInnerHTML={{ __html: (msg.content || "").replace(/<teal>(.*?)<\/teal>/g, `<span style="color:${T.teal};font-weight:600">$1</span>`).replace(/<b>(.*?)<\/b>/g, "<strong>$1</strong>") }} />
+          {msg.sub && <p style={{ fontSize: "0.82rem", color: T.textSoft, marginTop: 5 }}>{msg.sub}</p>}
+          {msg.citations?.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: "0.66rem", letterSpacing: "0.05em", textTransform: "uppercase", color: T.textSoft, fontWeight: 600, marginBottom: 6 }}>CITATIONS</div>
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                {msg.citations.map((c) => (
+                  <span key={c} style={{ display: "flex", alignItems: "center", gap: 5, background: T.surfaceLow, borderRadius: 6, padding: "3px 10px", fontSize: "0.75rem", fontWeight: 500, color: T.navy, cursor: "pointer" }}>
+                    <Link size={10} color={T.teal} />{c}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const handleSend = () => {
+    if (!input.trim()) return;
+    setMessages((p) => [...p, { role: "user", content: input }]);
+    setInput("");
+    setTimeout(() => setMessages((p) => [...p, { role: "ai", content: "Analyzing your query against live market data, client portfolios, and verified news sources..." }]), 700);
+  };
+
+  return (
+    <div style={{ display: "flex", height: "calc(100vh - 84px)", overflow: "hidden" }} className="fade-in">
+      {/* Left: saved research */}
+      <div style={{ width: 240, borderRight: `1px solid rgba(216,227,240,0.35)`, padding: 18, overflowY: "auto", flexShrink: 0, background: T.white }}>
+        <div className="sora" style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: 14 }}>Research Library</div>
+        {researchTopics.map((r, i) => (
+          <div key={i} style={{ padding: "10px 0", borderBottom: `1px solid rgba(216,227,240,0.25)`, cursor: "pointer" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+              <span className="chip chip-navy" style={{ fontSize: "0.62rem" }}>{r.tag}</span>
+              <span className="mono" style={{ fontSize: "0.7rem", fontWeight: 700, color: T.teal }}>{r.score}</span>
+            </div>
+            <div style={{ fontSize: "0.82rem", fontWeight: 600, lineHeight: 1.4, color: T.text }}>{r.title}</div>
+            <div style={{ fontSize: "0.72rem", color: T.textSoft, marginTop: 3 }}>{r.time}</div>
+          </div>
+        ))}
+        <button className="grad-btn" style={{ width: "100%", marginTop: 14, borderRadius: 8, padding: "9px", fontWeight: 600, fontSize: "0.82rem", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
+          <Plus size={13} /> New Research
+        </button>
+      </div>
+
+      {/* Center: Chat */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "20px 24px 16px", overflow: "hidden" }}>
+        <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+          {["chat", "market-scan"].map((t) => (
+            <button key={t} className={`filter-tab${activeTab === t ? " active" : ""}`} onClick={() => setActiveTab(t)} style={{ textTransform: "capitalize" }}>{t.replace("-", " ")}</button>
+          ))}
+        </div>
+        <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: 18, paddingBottom: 16 }}>
+          {messages.map(renderMsg)}
+        </div>
+        {/* Quick prompts */}
+        <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
+          {["Compare client risk exposure", "Scan for portfolio opportunities", "Summarize today's macro signals", "Generate weekly report"].map((s) => (
+            <button key={s} className="suggest-chip" onClick={() => setInput(s)}>{s}</button>
+          ))}
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10, background: T.white, border: `1px solid rgba(216,227,240,0.5)`, borderRadius: 12, padding: "10px 16px", boxShadow: T.shadow }}>
+            <Sparkles size={15} color={T.teal} />
+            <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              placeholder="Ask about any client, market, sector, or strategy..." style={{ flex: 1, border: "none", outline: "none", fontSize: "0.88rem", background: "transparent" }} />
+          </div>
+          <button className="grad-btn" onClick={handleSend} style={{ borderRadius: 10, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Send size={15} /></button>
+        </div>
+        <p style={{ fontSize: "0.66rem", color: T.textSoft, textAlign: "center", marginTop: 7 }}>AI responses are research-grade. Always verify before acting on financial advice.</p>
+      </div>
+
+      {/* Right: live context */}
+      <div style={{ width: 260, borderLeft: `1px solid rgba(216,227,240,0.35)`, padding: 18, overflowY: "auto", flexShrink: 0, background: T.white }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 16 }}>
+          <Radio size={14} color={T.teal} />
+          <span className="sora" style={{ fontWeight: 700, fontSize: "0.95rem" }}>Live Context</span>
+        </div>
+        {/* Market mood */}
+        <div className="card" style={{ padding: 14, marginBottom: 14 }}>
+          <div style={{ fontSize: "0.67rem", letterSpacing: "0.05em", textTransform: "uppercase", color: T.textSoft, fontWeight: 600, marginBottom: 8 }}>MARKET MOOD</div>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 8 }}>
+            <span className="mono" style={{ fontSize: "1.6rem", fontWeight: 700, color: T.navy }}>72</span>
+            <span style={{ color: T.textSoft }}>/100</span>
+            <span style={{ marginLeft: 6, fontSize: "0.78rem", fontWeight: 600, color: T.teal }}>Bullish</span>
+          </div>
+          <div className="progress-bar"><div className="progress-fill" style={{ width: "72%" }} /></div>
+          <p style={{ fontSize: "0.75rem", color: T.textSoft, marginTop: 8, lineHeight: 1.4 }}>Strong bullish signal in Renewables & IT sectors today.</p>
+        </div>
+        {/* Signals today */}
+        <div style={{ fontSize: "0.67rem", letterSpacing: "0.05em", textTransform: "uppercase", color: T.textSoft, fontWeight: 600, marginBottom: 10 }}>TODAY'S KEY SIGNALS</div>
+        {[["RBI Policy stance — neutral shift detected", T.teal, 94], ["Dark pool activity in NIFTYIT ETF", T.amber, 61], ["Green energy bill passed in Lok Sabha", T.teal, 98]].map(([s, c, sc]) => (
+          <div key={s} style={{ display: "flex", gap: 8, padding: "9px 0", borderBottom: `1px solid rgba(216,227,240,0.2)`, alignItems: "flex-start" }}>
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: c, flexShrink: 0, marginTop: 5 }} />
+            <p style={{ fontSize: "0.78rem", color: T.textMid, flex: 1, lineHeight: 1.4 }}>{s}</p>
+            <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700, color: c, flexShrink: 0 }}>{sc}</span>
+          </div>
+        ))}
+        {/* Pro tip */}
+        <div style={{ marginTop: 16, background: T.navy, borderRadius: 10, padding: 14 }}>
+          <div style={{ fontSize: "0.67rem", letterSpacing: "0.06em", color: T.teal, fontWeight: 700, marginBottom: 5 }}>PRO TIP</div>
+          <p style={{ fontSize: "0.78rem", color: "rgba(255,255,255,0.75)", lineHeight: 1.5 }}>Try "Compare all client Sharpe ratios" for a quick performance audit across your book.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── REPORTS PAGE ──────────────────────────────────────────────────────────────
+function ReportsPage() {
+  const reports = [
+    { name: "Monthly Performance Report — March 2024", client: "All Clients", type: "Performance", date: "Apr 1, 2024", status: "Ready", size: "2.4 MB" },
+    { name: "Priya Sharma — Q1 Portfolio Review", client: "Priya Sharma", type: "Review", date: "Mar 31, 2024", status: "Ready", size: "1.1 MB" },
+    { name: "Risk Exposure Analysis — Tech Heavy Clients", client: "3 Clients", type: "Risk", date: "Mar 28, 2024", status: "Processing", size: "—" },
+    { name: "Regulatory Compliance Report Q1 2024", client: "All Clients", type: "Compliance", date: "Mar 27, 2024", status: "Ready", size: "3.2 MB" },
+    { name: "Vikram Nair — Aggressive Portfolio Deep Dive", client: "Vikram Nair", type: "Deep Dive", date: "Mar 25, 2024", status: "Ready", size: "1.8 MB" },
+    { name: "Sector Rebalancing Recommendations", client: "All Clients", type: "Strategy", date: "Mar 20, 2024", status: "Ready", size: "0.9 MB" },
+  ];
+  const typeColor = { Performance: T.teal, Review: T.blue, Risk: T.red, Compliance: T.purple, "Deep Dive": T.amber, Strategy: T.green };
+  const typeClass = { Performance: "chip-teal", Review: "chip-blue", Risk: "chip-red", Compliance: "chip-purple", "Deep Dive": "chip-amber", Strategy: "chip-teal" };
+
+  return (
+    <div className="main-scroll fade-in">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+        <div>
+          <div className="sora" style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: 4 }}>Reports</div>
+          <p style={{ color: T.textSoft, fontSize: "0.88rem" }}>Generate, schedule, and distribute client reports</p>
+        </div>
+        <button className="grad-btn" style={{ borderRadius: 8, padding: "10px 18px", fontWeight: 700, fontSize: "0.84rem", display: "flex", alignItems: "center", gap: 8 }}>
+          <Plus size={14} /> Generate Report
+        </button>
+      </div>
+
+      {/* Quick generate cards */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 24 }}>
+        {[
+          { icon: BarChart2, label: "Performance Report", desc: "Monthly P&L summary", color: T.teal },
+          { icon: Shield, label: "Compliance Report", desc: "Regulatory overview", color: T.purple },
+          { icon: Users, label: "Client Review", desc: "Individual client deck", color: T.blue },
+          { icon: Target, label: "Strategy Report", desc: "Rebalancing suggestions", color: T.amber },
+        ].map((r) => (
+          <div key={r.label} className="card" style={{ padding: 18, cursor: "pointer", transition: "transform 0.15s", borderTop: `3px solid ${r.color}` }}>
+            <div style={{ width: 36, height: 36, borderRadius: 9, background: r.color + "18", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
+              <r.icon size={16} color={r.color} />
+            </div>
+            <div style={{ fontWeight: 700, fontSize: "0.88rem", marginBottom: 4 }}>{r.label}</div>
+            <div style={{ fontSize: "0.78rem", color: T.textSoft }}>{r.desc}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Reports table */}
+      <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+        <div style={{ padding: "16px 20px", borderBottom: `1px solid rgba(216,227,240,0.3)`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div className="sora" style={{ fontWeight: 700, fontSize: "1rem" }}>Recent Reports</div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button style={{ border: `1px solid rgba(216,227,240,0.5)`, background: T.white, borderRadius: 7, padding: "6px 12px", fontSize: "0.8rem", cursor: "pointer", color: T.textMid, display: "flex", alignItems: "center", gap: 6 }}>
+              <Filter size={12} /> Filter
+            </button>
+            <button style={{ border: `1px solid rgba(216,227,240,0.5)`, background: T.white, borderRadius: 7, padding: "6px 12px", fontSize: "0.8rem", cursor: "pointer", color: T.textMid, display: "flex", alignItems: "center", gap: 6 }}>
+              <Calendar size={12} /> Schedule
+            </button>
+          </div>
+        </div>
+        <div style={{ padding: "8px 20px 4px", display: "grid", gridTemplateColumns: "3fr 1.2fr 1fr 1fr 0.8fr 80px", gap: 12 }}>
+          {["REPORT NAME", "CLIENT", "TYPE", "DATE", "SIZE", ""].map((h) => (
+            <span key={h} style={{ fontSize: "0.66rem", color: T.textSoft, fontWeight: 700, letterSpacing: "0.05em" }}>{h}</span>
+          ))}
+        </div>
+        {reports.map((r, i) => (
+          <div key={i} style={{ display: "grid", gridTemplateColumns: "3fr 1.2fr 1fr 1fr 0.8fr 80px", gap: 12, padding: "12px 20px", borderTop: `1px solid rgba(216,227,240,0.2)`, alignItems: "center", cursor: "pointer", transition: "background 0.13s" }}
+            className="row-hover">
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <FileText size={15} color={typeColor[r.type] || T.teal} />
+              <span style={{ fontSize: "0.87rem", fontWeight: 500 }}>{r.name}</span>
+            </div>
+            <span style={{ fontSize: "0.83rem", color: T.textSoft }}>{r.client}</span>
+            <span className={`chip ${typeClass[r.type] || "chip-teal"}`}>{r.type}</span>
+            <span style={{ fontSize: "0.82rem", color: T.textSoft }}>{r.date}</span>
+            <span className="mono" style={{ fontSize: "0.8rem", color: T.textSoft }}>{r.size}</span>
+            <div style={{ display: "flex", gap: 6 }}>
+              {r.status === "Ready" ? (
+                <button style={{ display: "flex", alignItems: "center", gap: 4, border: "none", background: "transparent", color: T.teal, fontWeight: 600, fontSize: "0.78rem", cursor: "pointer" }}>
+                  <Download size={12} /> Download
+                </button>
+              ) : (
+                <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.78rem", color: T.amber, fontWeight: 600 }}>
+                  <Clock size={12} /> Processing
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── COMPLIANCE PAGE ──────────────────────────────────────────────────────────
+function CompliancePage() {
+  const items = [
+    { severity: "critical", title: "KYC Renewal Overdue — Rajan Mehta", desc: "KYC documentation expired 14 days ago. Regulatory action required within 7 days.", due: "7 days", icon: AlertCircle },
+    { severity: "warn", title: "PMLA Declaration Pending — Vikram Nair", desc: "Anti-money laundering declaration not filed for current quarter.", due: "14 days", icon: FileText },
+    { severity: "info", title: "Quarterly Portfolio Disclosure Due", desc: "SEBI requires disclosure of portfolio changes for all clients above ₹1Cr.", due: "21 days", icon: ClipboardList },
+    { severity: "info", title: "Annual Risk Re-profiling Required", desc: "5 clients due for annual risk profile reassessment per SEBI mandate.", due: "30 days", icon: UserCheck },
+  ];
+
+  const auditLog = [
+    { action: "Client KYC Updated", client: "Priya Sharma", by: "JD Analyst", time: "Today, 11:22 AM", status: "ok" },
+    { action: "Portfolio Rebalanced", client: "Ananya Iyer", by: "JD Analyst", time: "Today, 9:15 AM", status: "ok" },
+    { action: "Report Generated & Sent", client: "Vikram Nair", by: "System", time: "Yesterday, 6:00 PM", status: "ok" },
+    { action: "Login from New Device", client: "—", by: "JD Analyst", time: "Yesterday, 3:44 PM", status: "flag" },
+    { action: "Client Added", client: "Suresh Babu", by: "JD Analyst", time: "Mar 28, 2:10 PM", status: "ok" },
+  ];
+
+  const colorMap = { critical: T.red, warn: T.amber, info: T.teal };
+  const classMap = { critical: "alert-critical", warn: "alert-warn", info: "alert-info" };
+
+  return (
+    <div className="main-scroll fade-in">
+      <div style={{ marginBottom: 24 }}>
+        <div className="sora" style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: 4 }}>Compliance</div>
+        <p style={{ color: T.textSoft, fontSize: "0.88rem" }}>Regulatory obligations, audit trail, and KYC status</p>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+        {/* Obligations */}
+        <div>
+          <div className="sora" style={{ fontWeight: 700, fontSize: "1rem", marginBottom: 14 }}>Regulatory Obligations</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {items.map((it, i) => (
+              <div key={i} className={`alert-card ${classMap[it.severity]} card`} style={{ padding: 16 }}>
+                <div style={{ display: "flex", gap: 14 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 9, background: colorMap[it.severity] + "15", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <it.icon size={15} color={colorMap[it.severity]} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 700, fontSize: "0.88rem", marginBottom: 3 }}>{it.title}</div>
+                    <p style={{ fontSize: "0.8rem", color: T.textSoft, lineHeight: 1.5, marginBottom: 8 }}>{it.desc}</p>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontSize: "0.75rem", color: colorMap[it.severity], fontWeight: 600 }}>Due in {it.due}</span>
+                      <button style={{ border: "none", background: "transparent", color: T.teal, fontWeight: 600, fontSize: "0.78rem", cursor: "pointer" }}>Resolve →</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Audit Log + KYC status */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="card" style={{ padding: 20 }}>
+            <div className="sora" style={{ fontWeight: 700, fontSize: "1rem", marginBottom: 14 }}>Audit Trail</div>
+            {auditLog.map((a, i) => (
+              <div key={i} style={{ display: "flex", gap: 10, padding: "9px 0", borderBottom: i < auditLog.length - 1 ? `1px solid rgba(216,227,240,0.2)` : "none", alignItems: "flex-start" }}>
+                <div style={{ width: 7, height: 7, borderRadius: "50%", background: a.status === "ok" ? T.teal : T.amber, flexShrink: 0, marginTop: 5 }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 600, fontSize: "0.83rem" }}>{a.action}</div>
+                  <div style={{ fontSize: "0.73rem", color: T.textSoft, marginTop: 1 }}>{a.client !== "—" && <><span style={{ color: T.teal }}>{a.client}</span> · </>}{a.by} · {a.time}</div>
+                </div>
+                {a.status === "flag" && <span className="chip chip-amber">Review</span>}
+              </div>
+            ))}
+          </div>
+          {/* KYC Status */}
+          <div className="card" style={{ padding: 20 }}>
+            <div className="sora" style={{ fontWeight: 700, fontSize: "1rem", marginBottom: 14 }}>KYC Status Overview</div>
+            {[["Vikram Nair", "Valid", true], ["Priya Sharma", "Valid", true], ["Rajan Mehta", "Expired", false], ["Ananya Iyer", "Valid", true], ["Suresh Babu", "Pending", null]].map(([n, s, ok]) => (
+              <div key={n} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 0", borderBottom: `1px solid rgba(216,227,240,0.2)` }}>
+                <span style={{ fontSize: "0.85rem", fontWeight: 500 }}>{n}</span>
+                <span className="chip" style={{ background: ok === true ? "rgba(16,185,129,0.1)" : ok === false ? "rgba(239,68,68,0.1)" : "rgba(245,158,11,0.1)", color: ok === true ? T.green : ok === false ? T.red : T.amber }}>{s}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MARKET INTEL PAGE ────────────────────────────────────────────────────────
+function MarketIntelPage() {
+  const [filter, setFilter] = useState("All");
+  const news = [
+    { tag: "MACRO", score: 94, title: "RBI signals neutral stance ahead of scheduled policy review", time: "8 min ago", desc: "Internal committee notes suggest consensus building around a pause, with one dissent favoring a cut.", sources: 4, up: true },
+    { tag: "SECTOR: IT", score: 88, title: "NIFTY IT rallies 1.3% on strong Q4 earnings guidance from TCS", time: "22 min ago", desc: "Forward guidance exceeded estimates. Analyst upgrades expected from multiple brokerages.", sources: 6, up: true },
+    { tag: "ENERGY", score: 61, title: "Unconfirmed: Crude supply disruption in Red Sea corridor", time: "45 min ago", desc: "Origin unclear. Cross-referencing with shipping data. Treat as unverified until confirmed.", sources: 2, up: false },
+    { tag: "REGULATORY", score: 97, title: "SEBI tightens F&O position limits for retail participants", time: "1 hr ago", desc: "New circular effective Q2. May reduce short-term volatility in derivative-heavy portfolios.", sources: 8, up: null },
+    { tag: "M&A", score: 89, title: "HDFC Life in advanced talks to acquire mid-size insurance tech firm", time: "2 hrs ago", desc: "Deal valued at approximately ₹1,200Cr. Bloomberg and ET confirm advanced stage negotiations.", sources: 5, up: true },
+  ];
+  const filtered = filter === "All" ? news : news.filter((n) => n.tag.includes(filter.toUpperCase()));
+
+  return (
+    <div className="main-scroll fade-in">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+        <div>
+          <div className="sora" style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: 4 }}>Market Intelligence</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span className="live-dot" />
+            <span style={{ fontSize: "0.82rem", color: T.textSoft }}>AI scanning 142 sources · Last updated 2 min ago</span>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          {["All", "Macro", "IT", "Energy", "M&A"].map((f) => (
+            <button key={f} className={`filter-tab${filter === f ? " active" : ""}`} onClick={() => setFilter(f)}>{f}</button>
+          ))}
+        </div>
+      </div>
+      {/* Stats */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 22 }}>
+        {[["Signals Today", "843", T.teal], ["Verified", "612", T.green], ["Unverified", "189", T.amber], ["Suspicious", "42", T.red]].map(([l, v, c]) => (
+          <div key={l} className="card" style={{ padding: "16px 18px" }}>
+            <div style={{ fontSize: "0.67rem", color: T.textSoft, letterSpacing: "0.04em", textTransform: "uppercase", fontWeight: 600, marginBottom: 6 }}>{l}</div>
+            <div className="mono" style={{ fontSize: "1.6rem", fontWeight: 700, color: c }}>{v}</div>
+          </div>
+        ))}
+      </div>
+      {/* News */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        {filtered.map((n, i) => (
+          <div key={i} className="card" style={{ padding: 18, cursor: "pointer" }}>
+            <div style={{ display: "flex", gap: 16 }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                  <span className="chip chip-navy">{n.tag}</span>
+                  <span style={{ fontSize: "0.73rem", color: T.textSoft }}>{n.time}</span>
+                  {n.up !== null && (
+                    <span style={{ fontSize: "0.73rem", color: n.up ? T.teal : T.red, display: "flex", alignItems: "center", gap: 3 }}>
+                      {n.up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
+                      {n.up ? "Bullish signal" : "Bearish risk"}
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: 5, lineHeight: 1.4 }}>{n.title}</div>
+                <p style={{ fontSize: "0.82rem", color: T.textSoft, lineHeight: 1.5, marginBottom: 10 }}>{n.desc}</p>
+                <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.75rem", color: T.textSoft }}><Eye size={12} />{n.sources} sources</span>
+                  <button style={{ border: "none", background: "transparent", color: T.teal, fontWeight: 600, fontSize: "0.78rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}>
+                    Read Full Analysis <ChevronRight size={12} />
+                  </button>
+                  <button style={{ border: "none", background: "transparent", color: T.textSoft, fontWeight: 600, fontSize: "0.78rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}>
+                    <Sparkles size={11} color={T.teal} /> Ask AI
+                  </button>
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+                <div style={{ borderRadius: 8, padding: "5px 10px", background: n.score >= 85 ? T.teal : n.score >= 65 ? "rgba(245,158,11,0.15)" : "rgba(239,68,68,0.1)", color: n.score >= 85 ? "white" : n.score >= 65 ? T.amber : T.red, fontFamily: "JetBrains Mono", fontWeight: 700, fontSize: "0.82rem" }}>
+                  {n.score}
+                </div>
+                <span style={{ fontSize: "0.67rem", color: T.textSoft }}>credibility</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── PORTFOLIO BUILDER ────────────────────────────────────────────────────────
+function BuilderPage() {
+  const [clientSel, setClientSel] = useState("Vikram Nair");
+  const [sliders, setSliders] = useState({ equity: 55, bonds: 15, gold: 10, mf: 20 });
+  const total = Object.values(sliders).reduce((a, b) => a + b, 0);
+
+  const assets = [
+    { name: "Large Cap Equity", cls: "equity", cur: 30, rec: 28, color: T.teal },
+    { name: "Mid Cap Equity", cls: "equity", cur: 18, rec: 22, color: T.blue },
+    { name: "Small Cap Equity", cls: "equity", cur: 7, rec: 5, color: T.purple },
+    { name: "Corporate Bonds", cls: "bonds", cur: 10, rec: 12, color: T.amber },
+    { name: "Govt Securities", cls: "bonds", cur: 5, rec: 8, color: "#F97316" },
+    { name: "Gold ETF", cls: "gold", cur: 10, rec: 10, color: "#EAB308" },
+    { name: "Flexi Cap MF", cls: "mf", cur: 20, rec: 15, color: T.green },
+  ];
+
+  return (
+    <div className="main-scroll fade-in">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+        <div>
+          <div className="sora" style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: 4 }}>Portfolio Builder</div>
+          <p style={{ color: T.textSoft, fontSize: "0.88rem" }}>Construct, simulate, and rebalance client portfolios</p>
+        </div>
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <select value={clientSel} onChange={(e) => setClientSel(e.target.value)} style={{ border: `1px solid rgba(216,227,240,0.5)`, background: T.white, borderRadius: 8, padding: "8px 14px", fontSize: "0.84rem", cursor: "pointer", color: T.text, outline: "none" }}>
+            {["Vikram Nair", "Priya Sharma", "Rajan Mehta", "Ananya Iyer"].map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <button className="grad-btn" style={{ borderRadius: 8, padding: "9px 18px", fontWeight: 700, fontSize: "0.84rem", display: "flex", alignItems: "center", gap: 7 }}>
+            <Wand2 size={13} /> AI Optimize
+          </button>
+        </div>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 20 }}>
+        {/* Asset table */}
+        <div className="card" style={{ padding: 22 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+            <div className="sora" style={{ fontWeight: 700, fontSize: "1rem" }}>Asset Allocation — {clientSel}</div>
+            <div style={{ display: "flex", gap: 7 }}>
+              <button style={{ border: `1px solid rgba(216,227,240,0.5)`, background: T.white, borderRadius: 7, padding: "5px 12px", fontSize: "0.78rem", cursor: "pointer", color: T.textMid }}>Reset</button>
+              <button style={{ border: `1px solid ${T.teal}`, background: "transparent", borderRadius: 7, padding: "5px 12px", fontSize: "0.78rem", cursor: "pointer", color: T.teal, fontWeight: 600 }}>Apply Changes</button>
+            </div>
+          </div>
+          {/* Header */}
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1.5fr 60px", gap: 10, padding: "6px 0 10px", borderBottom: `1px solid rgba(216,227,240,0.3)` }}>
+            {["ASSET", "CURRENT", "REC.", "ALLOCATION", ""].map((h) => (
+              <span key={h} style={{ fontSize: "0.65rem", color: T.textSoft, fontWeight: 700, letterSpacing: "0.05em" }}>{h}</span>
+            ))}
+          </div>
+          {assets.map((a) => {
+            const diff = a.rec - a.cur;
+            return (
+              <div key={a.name} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1.5fr 60px", gap: 10, padding: "13px 0", borderBottom: `1px solid rgba(216,227,240,0.15)`, alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                  <span style={{ width: 10, height: 10, borderRadius: 2, background: a.color, flexShrink: 0 }} />
+                  <span style={{ fontSize: "0.86rem", fontWeight: 500 }}>{a.name}</span>
+                </div>
+                <span className="mono" style={{ fontSize: "0.88rem", fontWeight: 600 }}>{a.cur}%</span>
+                <span className="mono" style={{ fontSize: "0.88rem", fontWeight: 700, color: T.teal }}>{a.rec}%</span>
+                <div>
+                  <div className="progress-bar" style={{ marginBottom: 4 }}>
+                    <div style={{ height: "100%", borderRadius: 3, background: a.color, width: `${a.cur}%` }} />
+                  </div>
+                </div>
+                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: diff > 0 ? T.teal : diff < 0 ? T.red : T.textSoft }}>
+                  {diff > 0 ? `+${diff}%` : `${diff}%`}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Controls + scenario */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="card" style={{ padding: 20 }}>
+            <div className="sora" style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: 16 }}>Class Controls</div>
+            {Object.entries(sliders).map(([cls, val]) => (
+              <div key={cls} style={{ marginBottom: 16 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                  <span style={{ fontSize: "0.84rem", fontWeight: 500, textTransform: "capitalize" }}>{cls}</span>
+                  <span className="mono" style={{ fontSize: "0.84rem", fontWeight: 700, color: T.teal }}>{val}%</span>
+                </div>
+                <input type="range" className="range-input" min={0} max={80} value={val}
+                  onChange={(e) => setSliders((p) => ({ ...p, [cls]: +e.target.value }))} />
+              </div>
+            ))}
+            <div style={{ background: total !== 100 ? "rgba(239,68,68,0.06)" : "rgba(16,185,129,0.06)", border: `1px solid ${total !== 100 ? T.red : T.green}30`, borderRadius: 8, padding: "8px 12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontSize: "0.8rem", fontWeight: 600, color: total !== 100 ? T.red : T.green }}>Total Allocation</span>
+              <span className="mono" style={{ fontWeight: 700, color: total !== 100 ? T.red : T.green }}>{total}%</span>
+            </div>
+          </div>
+          {/* Projected metrics */}
+          <div className="card" style={{ padding: 20 }}>
+            <div className="sora" style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: 14 }}>Projected Metrics</div>
+            {[["Expected Return", "14.2% p.a.", T.teal], ["Volatility", "18.6%", T.amber], ["Sharpe Ratio", "1.94", T.teal], ["Max Drawdown", "-9.1%", T.red]].map(([l, v, c]) => (
+              <div key={l} style={{ display: "flex", justifyContent: "space-between", padding: "9px 0", borderBottom: `1px solid rgba(216,227,240,0.2)` }}>
+                <span style={{ fontSize: "0.84rem", color: T.textMid }}>{l}</span>
+                <span className="mono" style={{ fontWeight: 700, fontSize: "0.84rem", color: c }}>{v}</span>
+              </div>
+            ))}
+            <button className="grad-btn" style={{ width: "100%", marginTop: 14, borderRadius: 8, padding: "10px", fontWeight: 700, fontSize: "0.84rem", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
+              <FlaskConical size={13} /> Run Scenario Test
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── ROOT APP ─────────────────────────────────────────────────────────────────
+export default function App({ onUserSwitch }) {
+  const [page, setPage] = useState("dashboard");
+  const [mode, setMode] = useState("Advisor");
+
+  const pages = {
+    dashboard: <DashboardPage onPage={setPage} />,
+    clients: <ClientsPage />,
+    research: <ResearchPage />,
+    builder: <BuilderPage />,
+    reports: <ReportsPage />,
+    compliance: <CompliancePage />,
+    marketintel: <MarketIntelPage />,
+  };
+
+  return (
+    <>
+      <style>{css}</style>
+      <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
+        <Sidebar page={page} onPage={setPage} />
+        <div style={{ marginLeft: 220, flex: 1, display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
+          <TopNav page={page} onPage={setPage} mode={mode} onMode={setMode} onUserSwitch={onUserSwitch} />
+          <TickerBar />
+          <div style={{ flex: 1, overflow: "hidden", background: T.surface }}>
+            {pages[page] || pages.dashboard}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
