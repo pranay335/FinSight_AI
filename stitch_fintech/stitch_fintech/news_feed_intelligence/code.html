@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FinSight AI | News Feed &amp; Credibility Engine</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-container": "#00473f",
+              "error-container": "#ffdad6",
+              "inverse-primary": "#44ddc1",
+              "on-primary": "#ffffff",
+              "primary-fixed-dim": "#44ddc1",
+              "outline-variant": "#bbcac4",
+              "secondary-fixed": "#dae2ff",
+              "secondary-fixed-dim": "#b7c6f2",
+              "on-secondary-container": "#4a597f",
+              "surface-container-high": "#dce9ff",
+              "on-surface-variant": "#3c4a46",
+              "surface-container": "#e5eeff",
+              "on-surface": "#0b1c30",
+              "surface-container-low": "#eff4ff",
+              "on-tertiary": "#ffffff",
+              "on-background": "#0b1c30",
+              "tertiary-container": "#46bbac",
+              "surface": "#f8f9ff",
+              "background": "#f8f9ff",
+              "on-primary-container": "#00473c",
+              "primary": "#006b5c",
+              "outline": "#6c7a76",
+              "surface-container-lowest": "#ffffff",
+              "primary-container": "#00bfa5",
+              "secondary-container": "#c2d1fd",
+              "on-secondary": "#ffffff"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"],
+              "mono": ["JetBrains Mono"],
+              "sora": ["Sora"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .tonal-shift { background-color: #F4F7FB; }
+      .no-border-tonal-transition { border: none; }
+      body { font-family: 'Inter', sans-serif; background-color: #F4F7FB; }
+      .glass-nav { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full h-16 z-[60] bg-white/80 backdrop-blur-xl flex items-center justify-between px-6 w-full shadow-[0_2px_12px_rgba(11,28,63,0.08)]">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-bold bg-gradient-to-br from-[#00BFA5] to-[#009688] bg-clip-text text-transparent font-['Sora']">FinSight AI</span>
+<div class="hidden md:flex items-center gap-6">
+<span class="text-slate-500 hover:text-[#00BFA5] cursor-pointer transition-colors font-medium text-sm">Markets</span>
+<span class="text-[#00BFA5] font-semibold text-sm">News Feed</span>
+<span class="text-slate-500 hover:text-[#00BFA5] cursor-pointer transition-colors font-medium text-sm">Analysis</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden lg:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+<input class="bg-surface-container-low border-none rounded-lg py-2 pl-10 pr-4 text-sm w-64 focus:ring-2 focus:ring-primary-container" placeholder="Search signals..." type="text"/>
+</div>
+<button class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</nav>
+<!-- Market Ticker Overlay -->
+<div class="fixed top-16 w-full h-10 bg-[#0B1C3F] z-50 flex items-center overflow-hidden whitespace-nowrap">
+<div class="flex items-center gap-8 px-6 animate-marquee">
+<div class="flex items-center gap-2">
+<span class="text-white/60 text-[10px] font-bold uppercase tracking-widest">NIFTY 50</span>
+<span class="font-mono text-white text-sm">22,096.75</span>
+<span class="font-mono text-[#44ddc1] text-xs">+0.82%</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-white/60 text-[10px] font-bold uppercase tracking-widest">SENSEX</span>
+<span class="font-mono text-white text-sm">72,708.16</span>
+<span class="font-mono text-[#44ddc1] text-xs">+0.75%</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-white/60 text-[10px] font-bold uppercase tracking-widest">RELIANCE</span>
+<span class="font-mono text-white text-sm">2,984.30</span>
+<span class="font-mono text-error-container text-xs">-1.20%</span>
+</div>
+<div class="flex items-center gap-2 border-l border-white/10 pl-8">
+<span class="text-[#00BFA5] text-[10px] font-bold uppercase tracking-widest">AI INGESTION ACTIVE</span>
+<span class="flex h-2 w-2 rounded-full bg-[#00BFA5] animate-pulse"></span>
+</div>
+</div>
+</div>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-24 w-[240px] h-[calc(100vh-96px)] z-40 bg-[#F4F7FB] flex flex-col py-6 px-4 gap-2 no-border-tonal-transition">
+<div class="mb-8 px-4">
+<p class="font-['Inter'] text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Intelligence</p>
+<h3 class="font-['Inter'] text-sm font-semibold text-on-background">Good morning, Arjun 👋</h3>
+<p class="text-[11px] font-mono text-primary font-bold">Portfolio: ₹42.8L (+1.2%)</p>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 transition-transform hover:translate-x-1 cursor-pointer active:opacity-80 rounded-lg" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="font-['Inter'] text-sm font-medium">Overview</span>
+</a>
+<a class="flex items-center gap-3 bg-white text-[#00BFA5] rounded-lg px-4 py-3 border-l-4 border-[#00BFA5] shadow-sm" href="#">
+<span class="material-symbols-outlined text-xl">newspaper</span>
+<span class="font-['Inter'] text-sm font-semibold">News Feed</span>
+</a>
+<a class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 transition-transform hover:translate-x-1 cursor-pointer active:opacity-80 rounded-lg" href="#">
+<span class="material-symbols-outlined text-xl">psychology</span>
+<span class="font-['Inter'] text-sm font-medium">Ask AI</span>
+</a>
+<a class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 transition-transform hover:translate-x-1 cursor-pointer active:opacity-80 rounded-lg" href="#">
+<span class="material-symbols-outlined text-xl">account_balance_wallet</span>
+<span class="font-['Inter'] text-sm font-medium">My Portfolio</span>
+</a>
+<a class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 transition-transform hover:translate-x-1 cursor-pointer active:opacity-80 rounded-lg" href="#">
+<span class="material-symbols-outlined text-xl">notifications_active</span>
+<span class="font-['Inter'] text-sm font-medium">Alerts</span>
+</a>
+<a class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 transition-transform hover:translate-x-1 cursor-pointer active:opacity-80 rounded-lg" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="font-['Inter'] text-sm font-medium">Settings</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-slate-200 pt-4">
+<a class="flex items-center gap-3 text-slate-500 px-4 py-3 hover:bg-error-container/20 hover:text-error transition-colors rounded-lg" href="#">
+<span class="material-symbols-outlined text-xl">logout</span>
+<span class="font-['Inter'] text-sm font-medium">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-[240px] pt-28 px-8 pb-12">
+<!-- Today's Ingestion Stats Bar -->
+<section class="mb-10">
+<div class="bg-surface-container-lowest rounded-xl p-6 flex items-center justify-between shadow-[0_2px_12px_rgba(11,28,63,0.04)] border-l-4 border-[#00BFA5]">
+<div class="flex items-center gap-6">
+<div>
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Articles Ingested</p>
+<p class="font-mono text-2xl font-bold text-on-background">12,482</p>
+</div>
+<div class="h-10 w-px bg-slate-100"></div>
+<div>
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Signals Detected</p>
+<p class="font-mono text-2xl font-bold text-primary">843</p>
+</div>
+<div class="h-10 w-px bg-slate-100"></div>
+<div>
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">High Credibility</p>
+<p class="font-mono text-2xl font-bold text-on-tertiary-container">92%</p>
+</div>
+</div>
+<div class="flex items-center gap-3 bg-surface-container-low px-4 py-2 rounded-lg">
+<span class="material-symbols-outlined text-primary" data-weight="fill">bolt</span>
+<span class="text-sm font-semibold text-primary">AI scanning 142 sources real-time</span>
+</div>
+</div>
+</section>
+<!-- Header & Filter Pills -->
+<header class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+<div class="max-w-2xl">
+<h1 class="font-sora text-4xl font-extrabold text-on-background tracking-tight mb-2">Market Intelligence Feed</h1>
+<p class="text-slate-500 font-medium">Cross-referenced financial news using our proprietary 4-layer verification engine.</p>
+</div>
+<div class="flex flex-wrap gap-2">
+<button class="px-5 py-2 bg-primary-container text-on-primary-container rounded-full text-xs font-bold transition-all shadow-sm">All Signals</button>
+<button class="px-5 py-2 bg-surface-container-lowest text-slate-600 rounded-full text-xs font-bold hover:bg-slate-100 transition-all border border-outline-variant/20">Equities</button>
+<button class="px-5 py-2 bg-surface-container-lowest text-slate-600 rounded-full text-xs font-bold hover:bg-slate-100 transition-all border border-outline-variant/20">Crypto</button>
+<button class="px-5 py-2 bg-surface-container-lowest text-slate-600 rounded-full text-xs font-bold hover:bg-slate-100 transition-all border border-outline-variant/20">Global Macro</button>
+<button class="px-5 py-2 bg-surface-container-lowest text-slate-600 rounded-full text-xs font-bold hover:bg-slate-100 transition-all border border-outline-variant/20">Regulatory</button>
+</div>
+</header>
+<!-- 3-Column Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Column 1: Verified Signals -->
+<div class="space-y-6">
+<div class="flex items-center justify-between px-2 mb-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#00BFA5]"></span>
+<h2 class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Verified Signals</h2>
+</div>
+<span class="text-[10px] font-mono font-bold text-[#00BFA5]">42 NEW</span>
+</div>
+<!-- Card 1 -->
+<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group">
+<div class="h-48 overflow-hidden relative">
+<img alt="Financial data on screen" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Close-up of professional trading terminal with green and red candlesticks against a dark background, cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCmquRO1DTow9JAB37TZ7meg26S4W1L3XPBsJgqd8SqB1G9mF9F3xBLPKxW1sFUgib4Udrprg1y7Y4xJDQVg38WFllWCkDCUulCcl0H1oXSA-lJ0RVkvFgP09-mAbR08kj9SGQ-7HVSOI5xWakjIMKQVlDJE30ndCWJ94D00iQj4UuJK0nmXzS8USldANrgKbX13BP2zghk7_cWbHdrps51sU3E0nkjahZAfWmsUUShA7ffhMqXaqicbc9-S67jPd0-SK-yCxZaVp7"/>
+<div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1.5 rounded-lg flex flex-col items-center">
+<span class="text-[10px] font-bold text-slate-400 uppercase leading-none mb-1">Score</span>
+<span class="font-mono text-lg font-bold text-[#00BFA5]">98</span>
+</div>
+</div>
+<div class="p-6">
+<div class="flex gap-2 mb-3">
+<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#EBF1FA] text-[#00BFA5] uppercase">Monetary Policy</span>
+<span class="text-[10px] font-bold text-slate-400">2 min ago</span>
+</div>
+<h3 class="font-sora text-lg font-bold text-on-background leading-tight mb-3">RBI Signals Shift to Neutral Stance in Upcoming Policy Review</h3>
+<p class="text-sm text-slate-600 line-clamp-2 mb-4">Internal documents suggest a consensus building among MPC members for a gradual easing of liquidity constraints.</p>
+<div class="flex items-center justify-between pt-4 border-t border-slate-50">
+<div class="flex -space-x-2">
+<div class="w-6 h-6 rounded-full bg-slate-200 border-2 border-white flex items-center justify-center text-[8px] font-bold">BB</div>
+<div class="w-6 h-6 rounded-full bg-slate-300 border-2 border-white flex items-center justify-center text-[8px] font-bold">RT</div>
+</div>
+<button class="text-[#00BFA5] text-xs font-bold flex items-center gap-1 hover:underline">
+                                Read Full Analysis <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 shadow-sm border-l-4 border-[#00BFA5]">
+<div class="flex justify-between items-start mb-4">
+<div class="flex gap-2">
+<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#EBF1FA] text-[#00BFA5] uppercase">M&amp;A</span>
+</div>
+<div class="text-right">
+<span class="block text-[8px] font-bold text-slate-400 uppercase mb-1">Credibility</span>
+<span class="font-mono text-sm font-bold text-[#00BFA5]">94/100</span>
+</div>
+</div>
+<h3 class="font-sora font-bold text-on-background mb-2">Tech Giant Rumored to Acquire Local AI Startup for $2.4B</h3>
+<p class="text-xs text-slate-500 mb-4">Cross-verified via SEC filings and regulatory pre-submissions. High probability of announcement within 48 hours.</p>
+<div class="bg-surface-container-low rounded-lg p-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-lg">verified</span>
+<span class="text-[10px] font-medium text-slate-600">Verified by Reuters and Bloomberg Terminals</span>
+</div>
+</article>
+</div>
+<!-- Column 2: Unverified Signals -->
+<div class="space-y-6">
+<div class="flex items-center justify-between px-2 mb-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+<h2 class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Unverified Signals</h2>
+</div>
+<span class="text-[10px] font-mono font-bold text-amber-500">18 PENDING</span>
+</div>
+<!-- Card 1 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 shadow-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4">
+<div class="w-10 h-10 rounded-full border-2 border-amber-100 flex items-center justify-center">
+<span class="font-mono text-xs font-bold text-amber-500">62</span>
+</div>
+</div>
+<div class="pr-12">
+<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-600 uppercase mb-3 inline-block">Crypto Rumor</span>
+<h3 class="font-sora font-bold text-on-background mb-3">Major Exchange Faces Liquidity Stress Test Following Whale Withdrawal</h3>
+<p class="text-xs text-slate-500 mb-4">Origin: Private Discord channel and subsequent chain analysis. Currently being processed by our AI for confirmation.</p>
+<div class="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase">
+<span class="material-symbols-outlined text-sm">schedule</span>
+                            Pending manual audit
+                        </div>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-600 uppercase">Sector: Energy</span>
+<div class="font-mono text-sm font-bold text-amber-500">58/100</div>
+</div>
+<h3 class="font-sora font-bold text-on-background mb-2">Unconfirmed reports of oil field disruption in Gulf Region</h3>
+<div class="flex items-center gap-4 mt-4 text-[10px]">
+<div class="flex items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined text-sm">visibility</span> 12.4k views
+                        </div>
+<div class="flex items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined text-sm">source</span> 3 sources
+                        </div>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-600 uppercase">Hedge Fund Movement</span>
+<div class="font-mono text-sm font-bold text-amber-500">67/100</div>
+</div>
+<h3 class="font-sora font-bold text-on-background mb-2">Algorithm detected unusual dark pool activity in Tech ETFs</h3>
+<p class="text-xs text-slate-500">Volume is 4x the 30-day average. AI is comparing this to previous pre-correction patterns.</p>
+</article>
+</div>
+<!-- Column 3: Suspicious / Fakes -->
+<div class="space-y-6">
+<div class="flex items-center justify-between px-2 mb-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<h2 class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Suspicious Activity</h2>
+</div>
+<span class="text-[10px] font-mono font-bold text-error">9 FLAGGED</span>
+</div>
+<!-- Card 1 -->
+<article class="bg-error-container/10 border border-error/10 rounded-xl p-6 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-error text-white uppercase">Detected Fake</span>
+<div class="font-mono text-sm font-bold text-error">12/100</div>
+</div>
+<h3 class="font-sora font-bold text-on-background mb-2 leading-tight">Deepfake video of CEO announcing immediate resignation circulating on X</h3>
+<p class="text-xs text-slate-600 mb-4">Verification Layer: Voice biometric analysis failed. Source account created 48 hours ago. Bot-driven amplification detected.</p>
+<div class="flex items-center gap-2 text-error font-bold text-[10px] uppercase">
+<span class="material-symbols-outlined text-sm" data-weight="fill">warning</span>
+                        Do not trade on this news
+                    </div>
+</article>
+<!-- Card 2 (Glassmorphism Effect) -->
+<div class="relative bg-white/40 backdrop-blur-md rounded-xl p-6 border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.05)] overflow-hidden">
+<div class="absolute -right-4 -top-4 w-20 h-20 bg-error/5 rounded-full blur-2xl"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 uppercase">Stock Alert</span>
+<div class="font-mono text-sm font-bold text-error">24/100</div>
+</div>
+<h3 class="font-sora font-bold text-on-background mb-2 relative z-10">Pump and Dump Alert: Low-cap Biotech firm social surge</h3>
+<p class="text-xs text-slate-500 relative z-10">AI detected coordinated messaging patterns across 450+ accounts. No underlying fundamental change found.</p>
+</div>
+</div>
+</div>
+<!-- Pagination / Load More -->
+<div class="mt-12 flex justify-center">
+<button class="bg-white text-on-background px-8 py-3 rounded-xl font-bold text-sm shadow-sm hover:shadow-md transition-all border border-slate-100 flex items-center gap-2">
+                Load Historical Signals
+                <span class="material-symbols-outlined text-lg">expand_more</span>
+</button>
+</div>
+</main>
+<!-- Floating Action Button (FAB) - Suppression Logic applied (not visible on details/profile, but useful here for "Ask AI") -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-br from-[#00BFA5] to-[#009688] text-white rounded-full shadow-[0_4px_20px_rgba(0,191,165,0.4)] flex items-center justify-center hover:scale-110 transition-transform active:scale-95 z-[70]">
+<span class="material-symbols-outlined text-2xl" data-weight="fill">psychology</span>
+</button>
+</body></html>

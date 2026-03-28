@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FinSight AI | AI Chat Intelligence</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-container": "#00473f",
+              "error-container": "#ffdad6",
+              "inverse-primary": "#44ddc1",
+              "on-primary": "#ffffff",
+              "primary-fixed-dim": "#44ddc1",
+              "outline-variant": "#bbcac4",
+              "secondary-fixed": "#dae2ff",
+              "secondary-fixed-dim": "#b7c6f2",
+              "on-secondary-container": "#4a597f",
+              "surface-container-high": "#dce9ff",
+              "on-surface-variant": "#3c4a46",
+              "surface-container": "#e5eeff",
+              "tertiary-container": "#46bbac",
+              "on-primary-fixed-variant": "#005145",
+              "on-primary-fixed": "#00201a",
+              "surface": "#f8f9ff",
+              "background": "#f8f9ff",
+              "on-primary-container": "#00473c",
+              "primary-fixed": "#68fadd",
+              "inverse-surface": "#213145",
+              "error": "#ba1a1a",
+              "surface-bright": "#f8f9ff",
+              "on-secondary-fixed": "#091a3d",
+              "surface-container-low": "#eff4ff",
+              "on-tertiary": "#ffffff",
+              "on-background": "#0b1c30",
+              "on-secondary-fixed-variant": "#37466b",
+              "on-error-container": "#93000a",
+              "tertiary-fixed-dim": "#67d9c9",
+              "surface-tint": "#006b5c",
+              "surface-dim": "#cbdbf5",
+              "on-tertiary-fixed": "#00201c",
+              "secondary": "#4f5e84",
+              "tertiary": "#006a60",
+              "surface-variant": "#d3e4fe",
+              "on-error": "#ffffff",
+              "tertiary-fixed": "#85f6e5",
+              "surface-container-highest": "#d3e4fe",
+              "primary": "#006b5c",
+              "outline": "#6c7a76",
+              "on-surface": "#0b1c30",
+              "surface-container-lowest": "#ffffff",
+              "inverse-on-surface": "#eaf1ff",
+              "primary-container": "#00bfa5",
+              "secondary-container": "#c2d1fd",
+              "on-tertiary-fixed-variant": "#005048",
+              "on-secondary": "#ffffff"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"],
+              "mono": ["JetBrains Mono"],
+              "brand": ["Sora"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .glass-nav {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+      }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-background antialiased overflow-hidden">
+<!-- TopNavBar Shell -->
+<header class="fixed top-0 w-full h-16 z-[60] glass-nav shadow-[0_2px_12px_rgba(11,28,63,0.08)] flex items-center justify-between px-6">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-brand font-bold bg-gradient-to-br from-[#00BFA5] to-[#009688] bg-clip-text text-transparent">FinSight AI</span>
+<div class="hidden md:flex items-center gap-6">
+<span class="text-[#00BFA5] font-semibold text-sm font-brand">Intelligence</span>
+<span class="text-slate-500 dark:text-slate-400 font-medium text-sm font-brand hover:text-primary transition-colors cursor-pointer">Markets</span>
+<span class="text-slate-500 dark:text-slate-400 font-medium text-sm font-brand hover:text-primary transition-colors cursor-pointer">Education</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container flex items-center justify-center text-white overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="professional portrait of a financial advisor with a friendly expression in a modern office setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPLS-JJAy2fR8V5CKW8Z7M50kdLR6krgnMBnqHo60WpNMIHg-izzy1-1YvtdDJuWgjG7BjE4Hhbzvm9Lhlb6mChamcKBeUYv-qIOt25PBbmp9ZyZgidvTL7kXYPmTqpw_ZhaqPZ8cfeugZJxbRSeqRlboLD385wg2OHlH5cZIWB0cE46cLjiTuI1ImqHDbNQs2laoiMeM0O8WP45abX6-2HakVu0RPboveThvmVJtyzVEZ0mxcpC6euMTERXZgygB3nv4t0Lq2KnSa"/>
+</div>
+</div>
+</header>
+<!-- Market Ticker (Sub-header) -->
+<div class="fixed top-16 w-full h-10 bg-white border-b border-outline-variant/20 z-50 flex items-center overflow-hidden">
+<div class="flex items-center gap-8 px-6 whitespace-nowrap animate-pulse">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-medium text-on-surface-variant">NIFTY 50</span>
+<span class="font-mono text-xs text-primary">22,123.45 (+0.45%)</span>
+</div>
+<div class="flex items-center gap-2 border-l border-outline-variant/30 pl-8">
+<span class="font-mono text-xs font-medium text-on-surface-variant">SENSEX</span>
+<span class="font-mono text-xs text-primary">72,831.12 (+0.32%)</span>
+</div>
+<div class="flex items-center gap-2 border-l border-outline-variant/30 pl-8">
+<span class="font-mono text-xs font-medium text-on-surface-variant">RELIANCE</span>
+<span class="font-mono text-xs text-error">2,981.00 (-1.2%)</span>
+</div>
+<div class="flex items-center gap-2 border-l border-outline-variant/30 pl-8">
+<span class="font-mono text-xs font-medium text-on-surface-variant">HDFC BANK</span>
+<span class="font-mono text-xs text-primary">1,442.20 (+0.8%)</span>
+</div>
+</div>
+</div>
+<!-- Main Layout Container -->
+<div class="flex h-screen pt-26">
+<!-- SideNavBar Shell -->
+<aside class="fixed left-0 top-24 w-[240px] h-[calc(100vh-96px)] z-40 bg-[#F4F7FB] flex flex-col py-6 px-4 gap-2">
+<div class="mb-6 px-2">
+<h3 class="font-headline text-sm font-bold text-on-surface">Good morning, Arjun 👋</h3>
+<p class="font-mono text-[10px] text-primary mt-1">Portfolio: ₹42.8L (+1.2%)</p>
+</div>
+<nav class="flex flex-col gap-1">
+<div class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 hover:translate-x-1 transition-transform cursor-pointer rounded-lg font-medium text-sm">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Overview</span>
+</div>
+<div class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 hover:translate-x-1 transition-transform cursor-pointer rounded-lg font-medium text-sm">
+<span class="material-symbols-outlined">newspaper</span>
+<span>News Feed</span>
+</div>
+<!-- Active Tab: Ask AI -->
+<div class="flex items-center gap-3 bg-white text-[#00BFA5] rounded-lg px-4 py-3 border-l-4 border-[#00BFA5] shadow-sm font-semibold text-sm">
+<span class="material-symbols-outlined">psychology</span>
+<span>Ask AI</span>
+</div>
+<div class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 hover:translate-x-1 transition-transform cursor-pointer rounded-lg font-medium text-sm">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span>My Portfolio</span>
+</div>
+<div class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 hover:translate-x-1 transition-transform cursor-pointer rounded-lg font-medium text-sm">
+<span class="material-symbols-outlined">notifications_active</span>
+<span>Alerts</span>
+</div>
+<div class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 hover:translate-x-1 transition-transform cursor-pointer rounded-lg font-medium text-sm">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</div>
+</nav>
+<div class="mt-auto pt-6 border-t border-outline-variant/20">
+<div class="flex items-center gap-3 text-slate-600 px-4 py-3 hover:bg-slate-200/50 cursor-pointer rounded-lg font-medium text-sm">
+<span class="material-symbols-outlined">logout</span>
+<span>Logout</span>
+</div>
+</div>
+</aside>
+<!-- Chat Canvas Area -->
+<main class="ml-[240px] flex-1 mt-24 h-[calc(100vh-96px)] relative flex flex-col overflow-hidden">
+<!-- Chat Messages Scroll Area -->
+<div class="flex-1 overflow-y-auto px-8 py-12 scrollbar-hide">
+<div class="max-w-4xl mx-auto space-y-10">
+<!-- AI Initial Message -->
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div class="space-y-4">
+<div class="p-6 bg-surface-container-lowest rounded-2xl rounded-tl-none shadow-[0_4px_20px_rgba(11,28,63,0.04)] border-l-4 border-primary">
+<h4 class="font-headline text-lg mb-2">Hello Arjun, how can I help your portfolio today?</h4>
+<p class="text-on-surface-variant leading-relaxed">I've been monitoring the recent volatility in the EV sector. Would you like a deep dive into your exposure or an analysis of the latest Fed meeting notes?</p>
+</div>
+</div>
+</div>
+<!-- User Message -->
+<div class="flex gap-4 flex-row-reverse">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center flex-shrink-0">
+<img class="w-full h-full object-cover rounded-xl" data-alt="user profile avatar of a young man with glasses and a professional look" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVXb_bhm8MTsKchWicoXTm-F-Ms-wAvjK5dKSyaenl4EdVMWmhbvkQYpg1I76mMkhAgaLjAU-3hTXcmzDxJ2W8OrmKb53LKwJs7iKRytGFp-qrIBTbC1_rSYFU9FzgdsKJEbFVHam-16W0e8hvV4qsAy4zKmnlb_xAtGSjLFb1wkq82sjD8_XeHHOgc_2Ea0bHWtpdAZk70BSQUN1bd7Ccih4llZOAPBilJjzjgczqjPBJxl2-I17r-UYHC66IiWah3nU9nj6GyoWw"/>
+</div>
+<div class="max-w-[80%]">
+<div class="p-6 bg-primary text-white rounded-2xl rounded-tr-none shadow-lg">
+<p class="leading-relaxed font-medium">Analyze the impact of the proposed new green energy subsidy on my renewable energy holdings. Also, check the credibility of that viral report about the "Solar Grid Collapse."</p>
+</div>
+</div>
+</div>
+<!-- AI Response with Citations & Credibility Alert -->
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div class="space-y-6 flex-1">
+<div class="p-6 bg-surface-container-lowest rounded-2xl rounded-tl-none shadow-[0_4px_20px_rgba(11,28,63,0.04)] border-l-4 border-primary">
+<p class="text-on-surface-variant leading-relaxed mb-4">The proposed $45B subsidy package is expected to be a major tailwind for your positions in <span class="text-primary font-bold">Adani Green</span> and <span class="text-primary font-bold">Tata Power</span>. Based on current policy drafts, we anticipate a <span class="font-mono text-primary font-bold">12-15%</span> EBITDA expansion over FY25.</p>
+<div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-outline-variant/10">
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block w-full mb-1">Citations</span>
+<div class="flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold cursor-pointer hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-[14px]">link</span>
+                                        Ministry of Power (Draft v2.1)
+                                    </div>
+<div class="flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold cursor-pointer hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-[14px]">link</span>
+                                        Bloomberg Energy Report
+                                    </div>
+</div>
+</div>
+<!-- Credibility Alert Card -->
+<div class="p-6 bg-error-container/30 rounded-2xl border border-error/20 flex gap-4">
+<div class="w-12 h-12 rounded-full bg-error-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+<div>
+<h5 class="font-headline text-error font-bold mb-1">Suspicious Report Detected</h5>
+<p class="text-on-error-container text-sm leading-relaxed mb-3">The article "Solar Grid Collapse: Why Your Stocks are Worth Zero" published by 'FinanceLeak-Daily' shows high probability of misinformation.</p>
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-white/50 p-3 rounded-lg flex flex-col">
+<span class="text-[10px] font-bold text-slate-500 uppercase">Credibility Score</span>
+<span class="font-mono text-error font-bold text-lg">18/100</span>
+</div>
+<div class="bg-white/50 p-3 rounded-lg flex flex-col">
+<span class="text-[10px] font-bold text-slate-500 uppercase">Primary Issue</span>
+<span class="text-on-surface text-sm font-semibold">Unverified Sources</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Insight Chip -->
+<div class="inline-flex items-center gap-2 px-4 py-2 bg-surface-container-low rounded-lg border-l-4 border-primary">
+<span class="material-symbols-outlined text-primary text-sm">bolt</span>
+<span class="text-xs font-medium text-on-tertiary-container">AI Suggestion: Rebalance your long-term debt exposure ahead of the policy vote.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Interaction Overlay -->
+<div class="p-8 bg-gradient-to-t from-surface via-surface to-transparent">
+<div class="max-w-4xl mx-auto space-y-4">
+<!-- Prompt Chips -->
+<div class="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+<button class="whitespace-nowrap px-4 py-2 bg-white rounded-full border border-outline-variant/30 text-xs font-medium text-slate-600 hover:border-primary hover:text-primary transition-all shadow-sm">
+                            Show sector performance
+                        </button>
+<button class="whitespace-nowrap px-4 py-2 bg-white rounded-full border border-outline-variant/30 text-xs font-medium text-slate-600 hover:border-primary hover:text-primary transition-all shadow-sm">
+                            Compare Green Subsidy vs. Carbon Tax
+                        </button>
+<button class="whitespace-nowrap px-4 py-2 bg-white rounded-full border border-outline-variant/30 text-xs font-medium text-slate-600 hover:border-primary hover:text-primary transition-all shadow-sm">
+                            Identify market outliers
+                        </button>
+</div>
+<!-- Input Bar -->
+<div class="relative group">
+<div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-slate-400 group-focus-within:text-primary transition-colors">auto_awesome</span>
+</div>
+<input class="w-full pl-12 pr-32 py-5 bg-white rounded-2xl border-0 shadow-[0_8px_30px_rgba(0,0,0,0.06)] focus:ring-2 focus:ring-primary/20 focus:outline-none text-on-surface font-medium placeholder:text-slate-400" placeholder="Ask FinSight anything about markets, news, or your portfolio..." type="text"/>
+<div class="absolute inset-y-2 right-2 flex items-center gap-2">
+<button class="h-10 w-10 flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 transition-colors">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<button class="bg-gradient-to-br from-[#00BFA5] to-[#009688] text-white h-11 px-6 rounded-xl font-bold text-sm shadow-md hover:brightness-110 transition-all active:scale-95 flex items-center gap-2">
+                                Send
+                                <span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</div>
+</div>
+<p class="text-center text-[10px] text-slate-400 uppercase tracking-widest font-bold">FinSight AI can make mistakes. Verify critical financial data.</p>
+</div>
+</div>
+</main>
+<!-- Right Side - Insights/Context Panel (Conditional/Floating feel) -->
+<aside class="hidden xl:flex w-80 fixed right-0 top-24 bottom-0 bg-surface-container-lowest border-l border-outline-variant/20 p-6 flex-col gap-6">
+<h4 class="font-headline font-bold text-sm text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">monitoring</span>
+                Live Intelligence
+            </h4>
+<!-- Context Card -->
+<div class="bg-surface p-4 rounded-xl space-y-3">
+<div class="flex justify-between items-start">
+<span class="text-[10px] font-bold text-slate-400 uppercase">Sentiment Score</span>
+<span class="text-primary font-mono font-bold">78/100</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full w-[78%]"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-tight">Sentiment is highly bullish in Renewables following the subsidy announcement.</p>
+</div>
+<!-- Portfolio Quick Peek -->
+<div class="space-y-4">
+<span class="text-[10px] font-bold text-slate-400 uppercase">Top Movers in Portfolio</span>
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary font-bold text-[10px]">AG</div>
+<div>
+<p class="text-xs font-bold text-on-surface">ADANI GREEN</p>
+<p class="text-[10px] text-slate-500">240.5 Shares</p>
+</div>
+</div>
+<span class="font-mono text-xs text-primary font-bold">+4.2%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary font-bold text-[10px]">TP</div>
+<div>
+<p class="text-xs font-bold text-on-surface">TATA POWER</p>
+<p class="text-[10px] text-slate-500">1,200 Shares</p>
+</div>
+</div>
+<span class="font-mono text-xs text-primary font-bold">+2.8%</span>
+</div>
+</div>
+</div>
+<div class="mt-auto">
+<div class="p-4 bg-primary-container rounded-xl text-white relative overflow-hidden group">
+<div class="relative z-10">
+<p class="text-xs font-bold mb-1">PRO TIP</p>
+<p class="text-[11px] opacity-90 leading-relaxed">Ask "Compare my renewable assets" to see a full multi-factor correlation chart.</p>
+</div>
+<span class="material-symbols-outlined absolute -bottom-2 -right-2 text-6xl opacity-10 group-hover:scale-110 transition-transform">lightbulb</span>
+</div>
+</div>
+</aside>
+</div>
+</body></html>

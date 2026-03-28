@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FinSight AI — Portfolio Manager Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error": "#ba1a1a",
+              "inverse-surface": "#213145",
+              "tertiary": "#006a60",
+              "background": "#f8f9ff",
+              "on-primary-fixed-variant": "#005145",
+              "primary-fixed": "#68fadd",
+              "on-primary-container": "#00473c",
+              "surface-container": "#e5eeff",
+              "surface-container-low": "#eff4ff",
+              "tertiary-fixed-dim": "#67d9c9",
+              "surface-dim": "#cbdbf5",
+              "secondary": "#4f5e84",
+              "surface-container-highest": "#d3e4fe",
+              "on-secondary-container": "#4a597f",
+              "on-secondary-fixed-variant": "#37466b",
+              "on-error": "#ffffff",
+              "on-surface": "#0b1c30",
+              "surface-bright": "#f8f9ff",
+              "on-background": "#0b1c30",
+              "on-surface-variant": "#3c4a46",
+              "surface-container-lowest": "#ffffff",
+              "surface-container-high": "#dce9ff",
+              "inverse-on-surface": "#eaf1ff",
+              "secondary-container": "#c2d1fd",
+              "secondary-fixed-dim": "#b7c6f2",
+              "on-tertiary-fixed": "#00201c",
+              "error-container": "#ffdad6",
+              "secondary-fixed": "#dae2ff",
+              "surface-variant": "#d3e4fe",
+              "tertiary-container": "#46bbac",
+              "on-tertiary-fixed-variant": "#005048",
+              "inverse-primary": "#44ddc1",
+              "primary-container": "#00bfa5",
+              "on-primary": "#ffffff",
+              "primary-fixed-dim": "#44ddc1",
+              "on-secondary-fixed": "#091a3d",
+              "on-error-container": "#93000a",
+              "on-primary-fixed": "#00201a",
+              "on-tertiary-container": "#00473f",
+              "primary": "#006b5c",
+              "on-tertiary": "#ffffff",
+              "on-secondary": "#ffffff",
+              "outline": "#6c7a76",
+              "surface": "#f8f9ff",
+              "tertiary-fixed": "#85f6e5",
+              "surface-tint": "#006b5c",
+              "outline-variant": "#bbcac4"
+            },
+            fontFamily: {
+              "headline": ["Sora"],
+              "body": ["Inter"],
+              "label": ["Inter"],
+              "mono": ["JetBrains Mono"],
+              "sora": ["Sora"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .tonal-layering { background-color: #f4f7fb; }
+        .glass-nav { backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.8); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-[#F4F7FB] font-body text-on-background min-h-screen">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 h-16 bg-white/80 backdrop-blur-xl border-b border-outline-variant/20 shadow-sm flex justify-between items-center px-6">
+<div class="flex items-center gap-8">
+<div class="text-2xl font-bold tracking-tight text-[#0B1C3F] font-sora flex items-center gap-2">
+<span class="material-symbols-outlined text-[#00BFA5]" style="font-variation-settings: 'FILL' 1;">insights</span>
+                FinSight AI
+            </div>
+<div class="hidden lg:flex items-center gap-6 ml-4">
+<a class="text-sm text-[#00BFA5] font-semibold border-b-2 border-[#00BFA5] py-5" href="#">Retail</a>
+<a class="text-sm text-slate-500 hover:text-[#0B1C3F] transition-colors py-5" href="#">Advisor</a>
+<a class="text-sm text-slate-500 hover:text-[#0B1C3F] transition-colors py-5" href="#">PM</a>
+</div>
+</div>
+<div class="flex-1 max-w-xl mx-8">
+<div class="flex items-center bg-slate-100 rounded-full px-4 py-2 w-full border border-transparent focus-within:border-[#00BFA5] transition-all">
+<span class="material-symbols-outlined text-outline text-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-full font-body px-2" placeholder="Search markets or ask AI..." type="text"/>
+<div class="bg-[#00BFA5] text-white px-3 py-1 rounded-full text-[10px] font-bold tracking-wider flex items-center gap-1 cursor-pointer hover:scale-95 active:scale-90 duration-200">
+<span class="material-symbols-outlined text-[14px]">smart_toy</span>
+                    ASK AI
+                </div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="p-2 text-slate-500 hover:bg-slate-50 rounded-full relative transition-all">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border border-white"></span>
+</button>
+<button class="p-2 text-slate-500 hover:bg-slate-50 rounded-full transition-all">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="flex items-center gap-3 pl-4 border-l border-outline-variant/20">
+<div class="flex flex-col items-end hidden sm:flex">
+<span class="text-xs font-bold text-on-surface">JD. Analyst</span>
+<span class="text-[10px] text-outline font-medium uppercase tracking-wider">Retail Investor</span>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-white shadow-sm overflow-hidden scale-95 active:scale-90 duration-200 cursor-pointer">
+<img alt="User profile avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZShYNX2H5FUJ8LndkCG6jjs4RzYNwgL1ND1sevkgue0rcLynK6jk5DMNCcGAvVcLDCxKKbQuPiTzWNO_bsgUimM9_73pLc2NbplEcWpaXCqLYTJ0XiiYskcaM3Xvs4UuJZ1lR6A8dbHdEedPJ1PPskvYdzA_Yfn1VN2w9Ctm7FrD-prPq5UQaSMxDXFupERANdyeHOqjBzEWhUE18VADHp6oWIz2_b48vjSGjtRHv___uhIvqp10XbQpZy_jS08QG-KSJkjxiiR4N"/>
+</div>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-64 bg-[#F4F7FB] flex flex-col py-8 px-4 gap-4 overflow-y-auto no-scrollbar">
+<div class="px-2 mb-4">
+<h2 class="font-sora text-lg font-bold text-on-surface">Welcome back</h2>
+<p class="text-xs text-[#00BFA5] font-bold tracking-wider uppercase mt-1">Portfolio: +2.4%</p>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="flex items-center px-4 py-3 gap-3 bg-white text-[#00BFA5] rounded-lg shadow-sm border-l-4 border-[#00BFA5] hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-xs font-bold tracking-wider uppercase font-label">Overview</span>
+</a>
+<a class="flex items-center px-4 py-3 gap-3 text-slate-600 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">newspaper</span>
+<span class="text-xs font-bold tracking-wider uppercase font-label">News Feed</span>
+</a>
+<a class="flex items-center px-4 py-3 gap-3 text-slate-600 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">smart_toy</span>
+<span class="text-xs font-bold tracking-wider uppercase font-label">Ask AI</span>
+</a>
+<a class="flex items-center px-4 py-3 gap-3 text-slate-600 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="text-xs font-bold tracking-wider uppercase font-label">My Portfolio</span>
+</a>
+<a class="flex items-center px-4 py-3 gap-3 text-slate-600 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">notifications_active</span>
+<span class="text-xs font-bold tracking-wider uppercase font-label">Alerts</span>
+</a>
+<a class="flex items-center px-4 py-3 gap-3 text-slate-600 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-xs font-bold tracking-wider uppercase font-label">Settings</span>
+</a>
+</nav>
+<div class="mt-4 px-2">
+<button class="w-full py-3 bg-[#00BFA5] text-white text-xs font-bold tracking-widest uppercase rounded-xl shadow-lg hover:brightness-110 hover:scale-[1.02] active:scale-95 transition-all">
+                Upgrade to Pro
+            </button>
+</div>
+<div class="mt-auto flex flex-col gap-1 border-t border-outline-variant/20 pt-4">
+<a class="flex items-center px-4 py-3 gap-3 text-slate-600 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-xs font-bold tracking-wider uppercase font-label">Help Center</span>
+</a>
+<a class="flex items-center px-4 py-3 gap-3 text-slate-600 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200 rounded-lg" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-xs font-bold tracking-wider uppercase font-label">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-64 mt-16 p-8 min-h-screen">
+<!-- Row 1: Risk Metrics Strip -->
+<div class="grid grid-cols-5 gap-4 mb-8">
+<div class="bg-white p-4 rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between hover:scale-[1.02] transition-transform duration-200">
+<span class="text-[11px] font-bold text-outline tracking-wider uppercase">VaR (95%)</span>
+<div class="flex items-baseline gap-2 mt-2">
+<h3 class="text-xl font-bold font-mono text-on-surface">-2.34%</h3>
+<span class="w-2 h-2 rounded-full bg-[#00BFA5]"></span>
+</div>
+</div>
+<div class="bg-white p-4 rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between hover:scale-[1.02] transition-transform duration-200">
+<span class="text-[11px] font-bold text-outline tracking-wider uppercase">Sharpe Ratio</span>
+<div class="flex items-baseline gap-2 mt-2">
+<h3 class="text-xl font-bold font-mono text-on-surface">1.82</h3>
+<span class="w-2 h-2 rounded-full bg-[#00BFA5]"></span>
+</div>
+</div>
+<div class="bg-white p-4 rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between hover:scale-[1.02] transition-transform duration-200">
+<span class="text-[11px] font-bold text-outline tracking-wider uppercase">Beta</span>
+<div class="flex items-baseline gap-2 mt-2">
+<h3 class="text-xl font-bold font-mono text-on-surface">0.91</h3>
+<span class="w-2 h-2 rounded-full bg-[#00BFA5]"></span>
+</div>
+</div>
+<div class="bg-white p-4 rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between hover:scale-[1.02] transition-transform duration-200">
+<span class="text-[11px] font-bold text-outline tracking-wider uppercase">Max Drawdown</span>
+<div class="flex items-baseline gap-2 mt-2">
+<h3 class="text-xl font-bold font-mono text-error">-8.2%</h3>
+<span class="w-2 h-2 rounded-full bg-error"></span>
+</div>
+</div>
+<div class="bg-white p-4 rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between hover:scale-[1.02] transition-transform duration-200 border-l-4 border-l-[#00BFA5]">
+<span class="text-[11px] font-bold text-outline tracking-wider uppercase">Alpha</span>
+<div class="flex items-baseline gap-2 mt-2">
+<h3 class="text-xl font-bold font-mono text-[#00BFA5]">+3.1%</h3>
+<span class="w-2 h-2 rounded-full bg-[#00BFA5]"></span>
+</div>
+</div>
+</div>
+<!-- Row 2: Live Market Analysis (Priority) -->
+<section class="bg-white rounded-xl p-6 border border-outline-variant/20 shadow-sm mb-8">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+<h2 class="font-sora text-2xl font-bold text-on-surface">Live Market Analysis</h2>
+<div class="flex flex-wrap items-center gap-4">
+<div class="relative group">
+<div class="flex items-center bg-slate-50 border border-outline-variant/40 rounded-lg px-3 py-1.5 focus-within:border-[#00BFA5] transition-all">
+<span class="material-symbols-outlined text-outline text-sm mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm font-bold text-on-surface w-32 p-0 placeholder:text-outline/50 uppercase" placeholder="RELIANCE.NS" type="text"/>
+<span class="material-symbols-outlined text-outline text-sm ml-2">expand_more</span>
+</div>
+</div>
+<div class="flex bg-slate-50 p-1 rounded-lg border border-outline-variant/40">
+<button class="px-3 py-1 text-[11px] font-bold text-outline hover:text-[#00BFA5] transition-colors">1m</button>
+<button class="px-3 py-1 text-[11px] font-bold text-outline hover:text-[#00BFA5] transition-colors">5m</button>
+<button class="px-3 py-1 text-[11px] font-bold bg-white text-[#00BFA5] rounded shadow-sm">1D</button>
+<button class="px-3 py-1 text-[11px] font-bold text-outline hover:text-[#00BFA5] transition-colors">1W</button>
+<button class="px-3 py-1 text-[11px] font-bold text-outline hover:text-[#00BFA5] transition-colors">1M</button>
+</div>
+</div>
+</div>
+<div class="relative w-full aspect-[21/9] bg-[#0B1C30] rounded-xl overflow-hidden mb-8 group">
+<div class="absolute inset-0 opacity-10" style="background-image: linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px); background-size: 40px 40px;"></div>
+<div class="absolute inset-0 flex items-end p-8 gap-1">
+<div class="flex-1 h-full flex flex-col justify-end items-center gap-1">
+<div class="w-1 h-24 bg-[#00BFA5]/20 relative"><div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-3 h-12 bg-[#00BFA5] rounded-sm"></div></div>
+<div class="w-full h-8 bg-[#00BFA5]/30 rounded-t-sm"></div>
+</div>
+<div class="flex-1 h-full flex flex-col justify-end items-center gap-1">
+<div class="w-1 h-32 bg-[#00BFA5]/20 relative"><div class="absolute bottom-10 left-1/2 -translate-x-1/2 w-3 h-16 bg-[#00BFA5] rounded-sm"></div></div>
+<div class="w-full h-12 bg-[#00BFA5]/40 rounded-t-sm"></div>
+</div>
+<div class="flex-1 h-full flex flex-col justify-end items-center gap-1">
+<div class="w-1 h-28 bg-[#ba1a1a]/20 relative"><div class="absolute bottom-6 left-1/2 -translate-x-1/2 w-3 h-14 bg-[#ba1a1a] rounded-sm"></div></div>
+<div class="w-full h-10 bg-[#ba1a1a]/30 rounded-t-sm"></div>
+</div>
+<div class="hidden lg:flex flex-1 h-full flex-col justify-end items-center gap-1">
+<div class="w-1 h-40 bg-[#00BFA5]/20 relative"><div class="absolute bottom-12 left-1/2 -translate-x-1/2 w-3 h-20 bg-[#00BFA5] rounded-sm"></div></div>
+<div class="w-full h-14 bg-[#00BFA5]/40 rounded-t-sm"></div>
+</div>
+<div class="hidden lg:flex flex-1 h-full flex-col justify-end items-center gap-1">
+<div class="w-1 h-36 bg-[#ba1a1a]/20 relative"><div class="absolute bottom-14 left-1/2 -translate-x-1/2 w-3 h-18 bg-[#ba1a1a] rounded-sm"></div></div>
+<div class="w-full h-16 bg-[#ba1a1a]/40 rounded-t-sm"></div>
+</div>
+<div class="flex-1 h-full flex flex-col justify-end items-center gap-1">
+<div class="w-1 h-48 bg-[#00BFA5]/20 relative"><div class="absolute bottom-20 left-1/2 -translate-x-1/2 w-3 h-24 bg-[#00BFA5] rounded-sm"></div></div>
+<div class="w-full h-20 bg-[#00BFA5]/50 rounded-t-sm"></div>
+</div>
+</div>
+<div class="absolute top-4 left-4 flex gap-4">
+<div class="bg-black/40 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-lg flex flex-col">
+<span class="text-[9px] text-white/50 font-bold uppercase">Price</span>
+<span class="text-white font-mono font-bold">2,984.50 <span class="text-[#00BFA5] text-[10px]">+1.24%</span></span>
+</div>
+</div>
+</div>
+<!-- Smart AI Query Input (Ask AI chatbot featured prominently) -->
+<div class="bg-slate-50 rounded-2xl p-6 border border-[#00BFA5]/10">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-full bg-[#00BFA5] flex items-center justify-center text-white shadow-lg">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div>
+<h3 class="text-sm font-bold text-on-surface">Insight Engine</h3>
+<p class="text-[10px] text-outline uppercase font-bold">Ask AI about this market segment</p>
+</div>
+</div>
+<div class="relative mb-4">
+<input class="w-full bg-white border border-outline-variant/30 rounded-xl py-5 pl-14 pr-32 focus:ring-2 focus:ring-[#00BFA5]/20 focus:border-[#00BFA5] text-sm transition-all shadow-sm" placeholder="Ask AI about this chart, trends, or predictions..." type="text"/>
+<span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-[#00BFA5]">psychology</span>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 bg-[#00BFA5] text-white px-6 py-2.5 rounded-lg text-xs font-bold hover:brightness-110 hover:scale-105 transition-all shadow-md">ANALYZE</button>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-[10px] font-bold text-outline uppercase mr-2">Quick Commands:</span>
+<button class="px-3 py-1.5 bg-white border border-outline-variant/30 rounded-full text-[11px] font-medium text-on-surface hover:bg-[#00BFA5]/10 hover:text-[#00BFA5] transition-colors">Show RSI for Reliance</button>
+<button class="px-3 py-1.5 bg-white border border-outline-variant/30 rounded-full text-[11px] font-medium text-on-surface hover:bg-[#00BFA5]/10 hover:text-[#00BFA5] transition-colors">Predict Next Resistance</button>
+<button class="px-3 py-1.5 bg-white border border-outline-variant/30 rounded-full text-[11px] font-medium text-on-surface hover:bg-[#00BFA5]/10 hover:text-[#00BFA5] transition-colors">Compare with Index</button>
+</div>
+</div>
+</section>
+<!-- Row 3: Sector Heatmap and Macro Scenario Lab Quick Access -->
+<div class="grid grid-cols-12 gap-6 mb-8">
+<!-- Sector Allocation Heatmap -->
+<div class="col-span-12 lg:col-span-8 bg-white rounded-xl p-6 border border-outline-variant/20 shadow-sm">
+<div class="flex justify-between items-center mb-6">
+<h2 class="font-sora text-xl font-bold text-on-surface">Portfolio Sector Allocation</h2>
+<span class="text-xs font-medium text-outline">Benchmark: <span class="text-on-surface font-bold">Nifty 500</span></span>
+</div>
+<div class="grid grid-cols-3 gap-3 mb-6">
+<div class="aspect-video bg-[#00BFA5] rounded-lg p-4 flex flex-col justify-between group cursor-pointer relative overflow-hidden">
+<div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="text-white font-bold text-xs z-10">Technology</span>
+<span class="text-white font-mono text-2xl font-bold z-10">28%</span>
+</div>
+<div class="aspect-video bg-[#00BFA5]/80 rounded-lg p-4 flex flex-col justify-between hover:brightness-105 cursor-pointer">
+<span class="text-white font-bold text-xs">Banking</span>
+<span class="text-white font-mono text-2xl font-bold">22%</span>
+</div>
+<div class="aspect-video bg-[#00BFA5]/60 rounded-lg p-4 flex flex-col justify-between hover:brightness-105 cursor-pointer">
+<span class="text-white font-bold text-xs">Consumer</span>
+<span class="text-white font-mono text-2xl font-bold">15%</span>
+</div>
+</div>
+<div class="bg-error-container/10 border-l-4 border-error p-4 rounded-r-lg flex items-center gap-4">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">warning</span>
+<p class="text-sm text-on-surface-variant">
+<span class="font-bold text-on-surface">Tech Exposure High.</span> Rebalance suggested to mitigate sector risk.
+                    </p>
+</div>
+</div>
+<!-- Macro Scenario Lab Quick Access Panel -->
+<div class="col-span-12 lg:col-span-4 bg-white rounded-xl p-6 border border-outline-variant/20 shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<h2 class="font-sora text-lg font-bold text-on-surface">Scenario Lab</h2>
+<span class="bg-[#00BFA5]/10 text-[#00BFA5] text-[10px] px-2 py-0.5 rounded font-bold uppercase">Active</span>
+</div>
+<div class="space-y-3 mb-6">
+<div class="p-3 bg-slate-50 rounded-lg border border-outline-variant/20 cursor-pointer hover:border-[#00BFA5] transition-all group">
+<div class="flex justify-between items-center mb-1">
+<span class="text-xs font-bold text-on-surface group-hover:text-[#00BFA5]">RBI Rate Hike 0.5%</span>
+<span class="text-[10px] text-[#00BFA5] font-mono">+1.2% Risk</span>
+</div>
+<div class="w-full h-1 bg-slate-200 rounded-full overflow-hidden">
+<div class="h-full bg-[#00BFA5]" style="width: 65%"></div>
+</div>
+</div>
+<div class="p-3 bg-slate-50 rounded-lg border border-outline-variant/20 cursor-pointer hover:border-[#00BFA5] transition-all group">
+<div class="flex justify-between items-center mb-1">
+<span class="text-xs font-bold text-on-surface group-hover:text-[#00BFA5]">Global Oil Spike</span>
+<span class="text-[10px] text-error font-mono">-2.4% Port.</span>
+</div>
+<div class="w-full h-1 bg-slate-200 rounded-full overflow-hidden">
+<div class="h-full bg-error" style="width: 80%"></div>
+</div>
+</div>
+</div>
+<button class="w-full py-2.5 text-[#00BFA5] border border-[#00BFA5] text-xs font-bold rounded-lg hover:bg-[#00BFA5]/5 transition-all">
+                    Launch Full Simulation
+                </button>
+</div>
+</div>
+<!-- Row 4: Portfolio Optimizer -->
+<div class="bg-white rounded-xl p-8 border border-outline-variant/20 shadow-sm mb-12">
+<h2 class="font-sora text-2xl font-bold text-on-surface mb-8">Portfolio Optimizer</h2>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+<div class="lg:col-span-4 space-y-10">
+<div>
+<div class="flex justify-between mb-4">
+<label class="text-sm font-bold text-on-surface">Risk Tolerance</label>
+<span class="text-sm font-mono text-[#00BFA5] font-bold">Moderate-High</span>
+</div>
+<input class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-[#00BFA5]" type="range"/>
+<div class="flex justify-between mt-2 text-[10px] text-outline font-bold">
+<span>CONSERVATIVE</span>
+<span>AGGRESSIVE</span>
+</div>
+</div>
+<div>
+<div class="flex justify-between mb-4">
+<label class="text-sm font-bold text-on-surface">Target Return</label>
+<span class="text-sm font-mono text-[#00BFA5] font-bold">14.5% p.a.</span>
+</div>
+<input class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-[#00BFA5]" type="range"/>
+</div>
+<button class="w-full h-14 bg-[#00BFA5] hover:scale-[1.02] active:scale-95 text-white font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 text-lg">
+<span class="material-symbols-outlined">auto_fix_high</span>
+                        Optimize Portfolio
+                    </button>
+</div>
+<div class="lg:col-span-8 bg-slate-50 rounded-2xl border border-[#00BFA5]/20 p-8">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="flex flex-col items-center justify-center">
+<div class="relative w-48 h-48">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-slate-200" cx="96" cy="96" fill="transparent" r="80" stroke="currentColor" stroke-width="24"></circle>
+<circle class="text-[#00BFA5]" cx="96" cy="96" fill="transparent" r="80" stroke="currentColor" stroke-dasharray="502" stroke-dashoffset="120" stroke-width="24"></circle>
+<circle class="text-[#005145]" cx="96" cy="96" fill="transparent" r="80" stroke="currentColor" stroke-dasharray="502" stroke-dashoffset="350" stroke-width="24"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-[10px] font-bold text-outline uppercase">Sharpe</span>
+<span class="text-2xl font-bold font-mono text-[#00BFA5]">2.14</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col justify-between">
+<div class="space-y-4">
+<h3 class="font-sora text-lg font-bold text-on-surface">Rebalancing Strategy</h3>
+<div class="bg-white rounded-xl overflow-hidden border border-outline-variant/30">
+<table class="w-full text-left text-xs">
+<thead class="bg-slate-50 text-outline uppercase font-bold"><tr class="border-b"><th class="px-4 py-2">Asset</th><th class="px-4 py-2">Rec.</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/20">
+<tr><td class="px-4 py-3 font-medium">Large Cap</td><td class="px-4 py-3 font-mono text-[#00BFA5] font-bold">38% ↓</td></tr>
+<tr><td class="px-4 py-3 font-medium">Mid Cap</td><td class="px-4 py-3 font-mono text-[#00BFA5] font-bold">22% ↑</td></tr>
+<tr><td class="px-4 py-3 font-medium">Gold ETF</td><td class="px-4 py-3 font-mono text-[#00BFA5] font-bold">10% ↑</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="flex gap-3 mt-6">
+<button class="flex-1 bg-[#00BFA5] text-white font-bold py-3 rounded-xl hover:brightness-110 transition-all">Apply</button>
+<button class="flex-1 bg-white border border-outline-variant text-on-surface font-bold py-3 rounded-xl">Export</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Contextual Info Toast -->
+<div class="fixed bottom-8 right-8 bg-white border border-outline-variant/20 shadow-2xl rounded-2xl p-4 max-w-sm flex gap-4 items-center z-50">
+<div class="w-12 h-12 rounded-full bg-[#00BFA5]/10 flex items-center justify-center text-[#00BFA5] shrink-0 shadow-inner">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div>
+<p class="text-xs font-bold text-on-surface">Market Opportunity Detected</p>
+<p class="text-[11px] text-outline leading-tight mt-1">Crude oil prices dipping. Check potential impacts on Paint sector holdings.</p>
+</div>
+<button class="text-outline hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">close</span></button>
+</div>
+</body></html>

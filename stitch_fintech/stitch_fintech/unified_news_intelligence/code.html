@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FinSight AI — News Feed Intelligence</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error": "#ba1a1a",
+              "inverse-surface": "#213145",
+              "tertiary": "#006a60",
+              "background": "#f8f9ff",
+              "on-primary-fixed-variant": "#005145",
+              "primary-fixed": "#68fadd",
+              "on-primary-container": "#00473c",
+              "surface-container": "#e5eeff",
+              "surface-container-low": "#eff4ff",
+              "tertiary-fixed-dim": "#67d9c9",
+              "surface-dim": "#cbdbf5",
+              "secondary": "#4f5e84",
+              "surface-container-highest": "#d3e4fe",
+              "on-secondary-container": "#4a597f",
+              "on-secondary-fixed-variant": "#37466b",
+              "on-error": "#ffffff",
+              "on-surface": "#0b1c30",
+              "surface-bright": "#f8f9ff",
+              "on-background": "#0b1c30",
+              "on-surface-variant": "#3c4a46",
+              "surface-container-lowest": "#ffffff",
+              "surface-container-high": "#dce9ff",
+              "inverse-on-surface": "#eaf1ff",
+              "secondary-container": "#c2d1fd",
+              "secondary-fixed-dim": "#b7c6f2",
+              "on-tertiary-fixed": "#00201c",
+              "error-container": "#ffdad6",
+              "secondary-fixed": "#dae2ff",
+              "surface-variant": "#d3e4fe",
+              "tertiary-container": "#46bbac",
+              "on-tertiary-fixed-variant": "#005048",
+              "inverse-primary": "#44ddc1",
+              "primary-container": "#00bfa5",
+              "on-primary": "#ffffff",
+              "primary-fixed-dim": "#44ddc1",
+              "on-secondary-fixed": "#091a3d",
+              "on-error-container": "#93000a",
+              "on-primary-fixed": "#00201a",
+              "on-tertiary-container": "#00473f",
+              "primary": "#006b5c",
+              "on-tertiary": "#ffffff",
+              "on-secondary": "#ffffff",
+              "outline": "#6c7a76",
+              "surface": "#f8f9ff",
+              "tertiary-fixed": "#85f6e5",
+              "surface-tint": "#006b5c",
+              "outline-variant": "#bbcac4"
+            },
+            fontFamily: {
+              "headline": ["Sora"],
+              "body": ["Inter"],
+              "label": ["Inter"],
+              "mono": ["JetBrains Mono"],
+              "sora": ["Sora"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-background font-body text-on-surface">
+<!-- TopNavBar (Shared Component) -->
+<nav class="fixed top-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm dark:shadow-none flex justify-between items-center px-6 h-16">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#00BFA5] text-2xl" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="text-2xl font-bold tracking-tight text-[#0B1C3F] dark:text-white font-sora">FinSight AI</span>
+</div>
+<div class="flex-1 max-w-xl mx-8">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-slate-400">search</span>
+<input class="w-full bg-[#F4F7FB] dark:bg-slate-800/50 border-none rounded-xl py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-[#00BFA5]/20" placeholder="Search tickers, news, or AI insights..." type="text"/>
+</div>
+</div>
+<div class="hidden md:flex items-center gap-6 mr-8">
+<a class="text-[#00BFA5] font-semibold border-b-2 border-[#00BFA5] text-sm py-5" href="#">Retail</a>
+<a class="text-slate-500 hover:text-[#0B1C3F] transition-colors text-sm py-5" href="#">Advisor</a>
+<a class="text-slate-500 hover:text-[#0B1C3F] transition-colors text-sm py-5" href="#">PM</a>
+</div>
+<div class="flex items-center gap-3">
+<button class="p-2 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 transition-all scale-95 active:scale-90 duration-200">
+<span class="material-symbols-outlined text-slate-500">notifications</span>
+</button>
+<button class="p-2 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 transition-all scale-95 active:scale-90 duration-200">
+<span class="material-symbols-outlined text-slate-500">settings</span>
+</button>
+<div class="h-8 w-[1px] bg-slate-200 dark:bg-slate-700 mx-1"></div>
+<img alt="User profile avatar" class="w-8 h-8 rounded-full bg-secondary-container object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGRs_R5WoclOeKP2kE-hBYhYBaVxfdMO8s647TZ82T8fv5gH0C5kICFVpGq0JNE-bjCJoZsTF8C4emYm_9S3a-X0PSOjucUWh7fDc54kUKe_bEbXtB8dGLYOMYtzGMK2woy_FLOOnQftREuLMnx_spraj6I0z_49cbDSSAggrXpDEGduzCmavhRXEZMRH_N5GAdiKxP87Oo4Hvi8lpAAuw43g-5bmEs4t423IeXZh4hEJE_Q6HN0-pauWYDDBDogHyhhTomGU8wYhe"/>
+</div>
+</nav>
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-screen w-64 bg-[#F4F7FB] dark:bg-slate-950 flex flex-col pt-20 pb-8 px-4 gap-4 z-40">
+<div class="px-4 mb-4">
+<h3 class="font-sora font-bold text-on-surface text-lg">Welcome back</h3>
+<p class="text-xs font-bold tracking-wider uppercase text-[#00BFA5]">Portfolio: +2.4%</p>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="flex items-center px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span class="text-xs font-bold tracking-wider uppercase">Overview</span>
+</a>
+<a class="flex items-center px-4 py-3 bg-white dark:bg-slate-900 text-[#00BFA5] rounded-lg shadow-sm border-l-4 border-[#00BFA5] hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined mr-3" style="font-variation-settings: 'FILL' 1;">newspaper</span>
+<span class="text-xs font-bold tracking-wider uppercase">News Feed</span>
+</a>
+<a class="flex items-center px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined mr-3">smart_toy</span>
+<span class="text-xs font-bold tracking-wider uppercase">Ask AI</span>
+</a>
+<a class="flex items-center px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined mr-3">account_balance_wallet</span>
+<span class="text-xs font-bold tracking-wider uppercase">My Portfolio</span>
+</a>
+<a class="flex items-center px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined mr-3">notifications_active</span>
+<span class="text-xs font-bold tracking-wider uppercase">Alerts</span>
+</a>
+<a class="flex items-center px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-white/50 hover:translate-x-1 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined mr-3">settings</span>
+<span class="text-xs font-bold tracking-wider uppercase">Settings</span>
+</a>
+<div class="mt-8 px-4">
+<button class="w-full py-3 bg-[#00BFA5] text-white rounded-xl text-xs font-bold tracking-widest uppercase shadow-md hover:brightness-110 transition-all active:scale-95">
+                Upgrade to Pro
+            </button>
+</div>
+</nav>
+<div class="border-t border-slate-200 dark:border-slate-800 pt-4 flex flex-col gap-1">
+<a class="flex items-center px-4 py-2 text-slate-500 hover:text-on-surface text-xs font-bold uppercase transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-sm">help</span>
+            Help Center
+        </a>
+<a class="flex items-center px-4 py-2 text-error hover:brightness-90 text-xs font-bold uppercase transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-sm">logout</span>
+            Logout
+        </a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-16 min-h-screen">
+<!-- Market Ticker (Sub-Header Shell) -->
+<div class="sticky top-16 z-30 bg-[#0B1C3F] w-full h-10 flex items-center gap-8 whitespace-nowrap overflow-hidden px-6 font-mono text-[10px] text-white shadow-sm">
+<div class="flex items-center gap-2">
+<span class="text-outline-variant">NIFTY 50</span>
+<span class="text-[#00BFA5]">22,453.10</span>
+<span class="text-[#00BFA5]">+0.45%</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-outline-variant">SENSEX</span>
+<span class="text-[#00BFA5]">73,876.82</span>
+<span class="text-[#00BFA5]">+0.38%</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-outline-variant">BANKNIFTY</span>
+<span class="text-error">47,286.40</span>
+<span class="text-error">-0.12%</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-outline-variant">USD/INR</span>
+<span class="text-white">83.12</span>
+<span class="text-[#00BFA5]">0.0%</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-outline-variant">GOLD</span>
+<span class="text-[#00BFA5]">65,420.00</span>
+<span class="text-[#00BFA5]">+1.2%</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-outline-variant">CRUDE OIL</span>
+<span class="text-error">82.45</span>
+<span class="text-error">-0.8%</span>
+</div>
+</div>
+<div class="p-8 max-w-7xl mx-auto">
+<!-- Page Title & Stats Bar -->
+<div class="flex flex-col gap-6 mb-8">
+<div class="flex justify-between items-end">
+<div>
+<h1 class="font-headline text-3xl font-extrabold tracking-tight text-on-surface">News Feed Intelligence</h1>
+<p class="text-outline mt-1">Cross-referenced AI verification for Indian market insights.</p>
+</div>
+<div class="flex gap-2">
+<button class="bg-white border border-outline-variant/30 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 hover:bg-surface-container-low transition-all">
+<span class="material-symbols-outlined text-base">filter_list</span>
+                        Advanced Filter
+                    </button>
+</div>
+</div>
+<!-- Stats Bar -->
+<div class="bg-white dark:bg-slate-900 border border-primary-container/20 rounded-xl px-6 py-4 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-container">analytics</span>
+<div class="text-sm">
+<span class="font-bold text-on-surface">Today:</span>
+<span class="font-mono text-on-surface mx-1">347</span> articles ingested
+                    </div>
+</div>
+<div class="flex items-center gap-6 font-mono text-[10px] font-bold">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-[#00BFA5]"></div>
+<span class="text-[#00BFA5]">241 Verified (69.5%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-amber-500"></div>
+<span class="text-amber-600">78 Unverified (22.5%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-error"></div>
+<span class="text-error">28 Suspicious (8%)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Filters Bar -->
+<div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/20">
+<div class="flex items-center gap-3 overflow-x-auto no-scrollbar">
+<button class="px-4 py-1.5 rounded-full bg-on-surface text-white text-sm font-medium whitespace-nowrap">All</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-highest text-on-surface text-sm font-medium whitespace-nowrap hover:bg-surface-container transition-all">Markets</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-highest text-on-surface text-sm font-medium whitespace-nowrap">Stocks</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-highest text-on-surface text-sm font-medium whitespace-nowrap">RBI/SEBI</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-highest text-on-surface text-sm font-medium whitespace-nowrap">Corporate</button>
+<div class="h-6 w-[1px] bg-outline-variant mx-2"></div>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary-container/40 text-primary-container text-[10px] font-bold uppercase tracking-wide">
+<div class="w-1.5 h-1.5 rounded-full bg-primary-container"></div>
+                    Verified
+                </button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-400 text-amber-600 text-[10px] font-bold uppercase tracking-wide">
+<div class="w-1.5 h-1.5 rounded-full bg-amber-400"></div>
+                    Unverified
+                </button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-error/40 text-error text-[10px] font-bold uppercase tracking-wide">
+<div class="w-1.5 h-1.5 rounded-full bg-error"></div>
+                    Suspicious
+                </button>
+</div>
+<div class="flex items-center gap-4 min-w-[200px] justify-end">
+<span class="text-[10px] text-outline font-bold uppercase tracking-widest">Sort by:</span>
+<select class="bg-transparent border-none text-sm font-bold text-on-surface focus:ring-0 cursor-pointer">
+<option>Newest First</option>
+<option>AI Score High-Low</option>
+<option>Market Impact</option>
+</select>
+</div>
+</div>
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Column 1 & 2: News List -->
+<div class="lg:col-span-2 space-y-6">
+<!-- Verified News Card -->
+<div class="bg-white rounded-xl border-l-4 border-primary-container shadow-sm p-6 hover:shadow-md transition-all duration-200">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-3">
+<img alt="Source" class="w-8 h-8 rounded-lg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcuyh1ZtbXi-zO5xI7DWTp3Lsm7ZHNtMNfUU8TQcENZZ6Iq5HZ-8l5FbgGF76aqA3fIhdOg0SiDeIRh6lGcr5O21KFefWgFBgPYi6UX66p_AlqdveWVbJzuAGz41MkagYB1SdrVxoOLcCMNBroo5sq4K6OMmdwjNMQR2xJE8eA2i8Ngw9UDxDtEyNakMvMYjBKGgFpow70yUzB-tp_q-85cjpZ9UaKRnq0Y12aT1Z2FRUGIIsu0ex1_lKJFJm-0y-xx175tUT9-0TL"/>
+<div>
+<h4 class="text-[10px] font-bold uppercase tracking-wide text-on-surface">Economic Times</h4>
+<p class="text-[10px] text-outline font-mono">22 mins ago • Markets</p>
+</div>
+</div>
+<div class="flex items-center gap-2 px-3 py-1 bg-[#F0FDFB] text-primary-container rounded-lg border border-primary-container/20">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-[10px] font-bold">91 VERIFIED</span>
+</div>
+</div>
+<h3 class="font-headline text-xl font-bold mb-3 leading-snug">RBI MPC Update: Repo Rate remains unchanged at 6.5%, focus on withdrawal of accommodation.</h3>
+<p class="text-on-surface-variant text-sm mb-4 line-clamp-2">The Monetary Policy Committee has decided by a 5:1 majority to keep the policy rate unchanged. Governor Shaktikanta Das emphasizes that inflation alignment to the 4% target remains the primary focus.</p>
+<div class="flex items-center justify-between pt-4 border-t border-outline-variant/10">
+<div class="flex gap-2">
+<span class="px-2 py-1 bg-surface-container-low text-[10px] font-bold text-secondary rounded">#MonetaryPolicy</span>
+<span class="px-2 py-1 bg-surface-container-low text-[10px] font-bold text-secondary rounded">#Inflation</span>
+</div>
+<a class="text-primary-container text-xs font-bold hover:underline flex items-center gap-1" href="#">
+                            Why verified? <span class="material-symbols-outlined text-sm">arrow_outward</span>
+</a>
+</div>
+</div>
+<!-- Suspicious News Card -->
+<div class="bg-[#FFF5F5] rounded-xl border-l-4 border-error shadow-sm p-6 relative overflow-hidden transition-all duration-200">
+<div class="absolute top-0 right-0 left-0 bg-error text-white text-[10px] font-bold py-1 px-4 flex items-center justify-between">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">report</span>
+                            BLOCKED FROM AI SCORE CALCULATION
+                        </span>
+<span class="font-mono">RISK: 18/100</span>
+</div>
+<div class="mt-4 flex justify-between items-start mb-4">
+<div class="flex items-center gap-3 opacity-60">
+<img alt="Source" class="w-8 h-8 rounded-lg grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD09KDLHl4K7pdt17WU3SRHjILjfzfNT9WwGlK8nFwpWViKIoMd4Z5IJ6KEtQFPJLkrbhxbG3ahTry1k6nrYkZfhrLaF36oDV63NPMpyZKoe39hIuZkY-Fs6wR0BqB25Va8P5JPeGy5fhJqB1nZMrQLHVM6fF_KO2Y_DoKEKr8YZqeZKxfOQahpXRMtVIRulX5rzy1a-5ij_YfIGHcfy7quepoW0Ysh_bj80uFSg91kqK-saqvWTyil2ivc-rEeW4GjoLG0yKD7ycXq"/>
+<div>
+<h4 class="text-[10px] font-bold uppercase tracking-wide text-on-surface">Unverified Social Source</h4>
+<p class="text-[10px] text-outline font-mono">1 hour ago • Stocks</p>
+</div>
+</div>
+</div>
+<h3 class="font-headline text-xl font-bold mb-3 leading-snug text-on-surface/60 italic">Massive merger rumored between Reliance and Tata Group retail wings; leaked documents suggest ₹2T deal.</h3>
+<div class="p-3 bg-white/50 rounded-lg border border-error/20 mb-4">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-error text-lg">info</span>
+<p class="text-xs text-error font-medium leading-relaxed">AI ALERT: High frequency of bot-like sharing patterns detected. Content contradicts official regulatory filings and primary news wires. Potential pump-and-dump signal.</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-error/10">
+<button class="text-on-surface/40 text-xs font-bold flex items-center gap-1 cursor-not-allowed">
+                            View Intelligence Report <span class="material-symbols-outlined text-sm">lock</span>
+</button>
+<span class="px-2 py-1 bg-error/10 text-[10px] font-bold text-error rounded">FLAGGED: MANIPULATION</span>
+</div>
+</div>
+<!-- Another Verified Card -->
+<div class="bg-white rounded-xl border-l-4 border-primary-container shadow-sm p-6 hover:shadow-md transition-all duration-200">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-3">
+<img alt="Source" class="w-8 h-8 rounded-lg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXJOMBB_0qMMun0s6expApiIDIJ8AFynZwzPfRHnAOz0eV8fe4mTVadUOzvZuWv9aE9crE2dyXuaYIHW6hHK4LRAhqZo-hM-5W9gSF64fq3yRAK5dAUBAFKT42Lm6Z7CD_5E5c8ONQs30dE96lCxzfUlv_81KMARqOZx5XqC9Hj8pJlS8PRrrxduHIRSqBU0glcej6OHP4VPmpiUKPE5wRAnAeXye17df2Hzkp0X82SyW6CQHnVuyfjytwMCjNIjoT-dUeUkgGWhAX"/>
+<div>
+<h4 class="text-[10px] font-bold uppercase tracking-wide text-on-surface">Reuters Finance</h4>
+<p class="text-[10px] text-outline font-mono">3 hours ago • Corporate</p>
+</div>
+</div>
+<div class="flex items-center gap-2 px-3 py-1 bg-[#F0FDFB] text-primary-container rounded-lg border border-primary-container/20">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-[10px] font-bold">87 VERIFIED</span>
+</div>
+</div>
+<h3 class="font-headline text-xl font-bold mb-3 leading-snug">Adani Group to invest ₹2.3 lakh crore in renewable energy expansion by 2030.</h3>
+<p class="text-on-surface-variant text-sm mb-4 line-clamp-2">The group plans to increase its solar and wind energy capacity drastically. This move aligns with India's green energy transition goals as stated in the recent COP28 commitments.</p>
+<div class="flex items-center justify-between pt-4 border-t border-outline-variant/10">
+<div class="flex gap-2">
+<span class="px-2 py-1 bg-surface-container-low text-[10px] font-bold text-secondary rounded">#GreenEnergy</span>
+<span class="px-2 py-1 bg-surface-container-low text-[10px] font-bold text-secondary rounded">#Infrastructure</span>
+</div>
+<a class="text-primary-container text-xs font-bold hover:underline flex items-center gap-1" href="#">
+                            Why verified? <span class="material-symbols-outlined text-sm">arrow_outward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Column 3: Credibility Detail Drawer (Expanded View Sidebar) -->
+<div class="lg:col-span-1">
+<div class="sticky top-32 glass-panel border border-outline-variant/30 rounded-2xl p-8 overflow-hidden shadow-xl">
+<div class="flex flex-col items-center mb-10">
+<div class="relative w-40 h-40 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-container-low" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-[#00BFA5]" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-dasharray="440" stroke-dashoffset="57" stroke-width="8"></circle>
+</svg>
+<div class="absolute flex flex-col items-center">
+<span class="font-mono text-6xl font-bold text-[#00BFA5] leading-none">87</span>
+<span class="text-[10px] font-bold tracking-[0.2em] uppercase text-outline mt-1">AI VERITY SCORE</span>
+</div>
+</div>
+</div>
+<div class="space-y-8">
+<div>
+<h3 class="font-headline font-bold text-sm text-on-surface mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-[#00BFA5] text-lg">verified_user</span>
+                                Intelligence Layers
+                            </h3>
+<div class="space-y-6">
+<!-- Layer 1 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end text-[10px] font-bold uppercase tracking-wider">
+<span class="text-on-surface">Fact Check Aggregator</span>
+<span class="text-[#00BFA5]">98 pts</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-low rounded-full">
+<div class="h-full bg-[#00BFA5] rounded-full" style="width: 98%;"></div>
+</div>
+<p class="text-[10px] text-outline italic">Cross-referenced with 14 trusted news wires.</p>
+</div>
+<!-- Layer 2 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end text-[10px] font-bold uppercase tracking-wider">
+<span class="text-on-surface">MBFC Bias Analysis</span>
+<span class="text-[#00BFA5]">82 pts</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-low rounded-full">
+<div class="h-full bg-[#00BFA5] rounded-full" style="width: 82%;"></div>
+</div>
+<p class="text-[10px] text-outline italic">Low political bias, factual reporting history: High.</p>
+</div>
+<!-- Layer 3 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end text-[10px] font-bold uppercase tracking-wider">
+<span class="text-on-surface">NLP Sentiment / Irony</span>
+<span class="text-[#00BFA5]">75 pts</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-low rounded-full">
+<div class="h-full bg-[#00BFA5] rounded-full" style="width: 75%;"></div>
+</div>
+<p class="text-[10px] text-outline italic">Neutral phrasing, objective headline matching.</p>
+</div>
+<!-- Layer 4 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end text-[10px] font-bold uppercase tracking-wider">
+<span class="text-on-surface">Community (X Notes)</span>
+<span class="text-[#00BFA5]">90 pts</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-low rounded-full">
+<div class="h-full bg-[#00BFA5] rounded-full" style="width: 90%;"></div>
+</div>
+<p class="text-[10px] text-outline italic">Community notes confirm primary source data.</p>
+</div>
+<!-- Layer 5 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end text-[10px] font-bold uppercase tracking-wider">
+<span class="text-on-surface">Regulatory Sync</span>
+<span class="text-[#00BFA5]">92 pts</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-low rounded-full">
+<div class="h-full bg-[#00BFA5] rounded-full" style="width: 92%;"></div>
+</div>
+<p class="text-[10px] text-outline italic">Matches SEBI filing #2024/ADANI/098.</p>
+</div>
+</div>
+</div>
+<button class="w-full bg-[#0B1C3F] text-white py-4 rounded-xl font-headline font-bold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-base">download</span>
+                            Download Audit Log
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Ask AI Chatbot FAB - Prominently Featured -->
+<div class="fixed bottom-8 right-8 flex flex-col items-end gap-4 z-50">
+<div class="bg-[#0B1C3F] text-white p-4 rounded-2xl rounded-br-none shadow-2xl max-w-xs border border-white/10 hidden md:block">
+<p class="text-xs leading-relaxed">
+<span class="font-bold text-[#00BFA5]">FinSight AI:</span> Detected high volatility in Bank Nifty news. Would you like a credibility breakdown of recent rumors?
+        </p>
+</div>
+<button class="w-16 h-16 bg-[#00BFA5] text-white rounded-full flex items-center justify-center shadow-[0_8px_30px_rgba(0,191,165,0.5)] hover:scale-110 transition-transform active:scale-95 group">
+<span class="material-symbols-outlined text-3xl group-hover:rotate-12 transition-transform" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+<div class="absolute right-20 bg-[#0B1C3F] text-white text-[10px] font-bold py-2 px-4 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none uppercase tracking-widest border border-white/10">
+            Ask FinSight AI
+        </div>
+</button>
+</div>
+</body></html>
