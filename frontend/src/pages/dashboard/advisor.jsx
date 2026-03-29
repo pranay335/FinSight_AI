@@ -372,222 +372,355 @@ function MiniBar({ data, color = T.teal }) {
 
 // ─── DASHBOARD PAGE ───────────────────────────────────────────────────────────
 function DashboardPage({ onPage }) {
-  const [notifVisible, setNotifVisible] = useState(true);
+  const [driftDismissed, setDriftDismissed] = useState([]);
+  const [activeMoversTab, setActiveMoversTab] = useState("All");
+  const [approvalDone, setApprovalDone] = useState([]);
 
-  const riskMetrics = [
-    { label: "VAR (95%)", val: "-2.34%", pos: false, dot: T.teal },
-    { label: "SHARPE RATIO", val: "1.82", pos: true, dot: T.teal },
-    { label: "BETA", val: "0.91", pos: null, dot: T.teal },
-    { label: "MAX DRAWDOWN", val: "-8.2%", pos: false, dot: T.red },
-    { label: "ALPHA", val: "+3.1%", pos: true, dot: T.teal, featured: true },
+  const actionQueue = [
+    { id: 1, severity: "critical", type: "Mandate Breach", client: "Vikram Nair", detail: "IT weight at 34% — mandate cap is 28%. Rebalance required.", due: "Today" },
+    { id: 2, severity: "critical", type: "Mandate Breach", client: "Meera Pillai", detail: "Crypto allocation at 27% — max permitted is 20%. Reduce exposure.", due: "Today" },
+    { id: 3, severity: "warn", type: "Rebalance Alert", client: "Priya Sharma", detail: "Portfolio drifted 6.2% from target weights after market rally.", due: "This week" },
+    { id: 4, severity: "warn", type: "Rebalance Alert", client: "Ananya Iyer", detail: "Mid cap overweight by 8% vs IPS target. AI recommends partial booking.", due: "This week" },
+    { id: 5, severity: "warn", type: "Rebalance Alert", client: "Suresh Babu", detail: "Gold allocation below 10% floor due to equity outperformance.", due: "This week" },
+    { id: 6, severity: "info", type: "Pending Approval", client: "Rajan Mehta", detail: "Proposed strategy change to Conservative-Plus awaiting client sign-off.", due: "Awaiting" },
   ];
 
-  const topClients = [
-    { name: "Vikram Nair", aum: "₹4.2Cr", return: "+8.4%", risk: "Aggressive", color: "#3B82F6" },
-    { name: "Priya Sharma", aum: "₹3.7Cr", return: "+5.2%", risk: "Moderate", color: T.teal },
-    { name: "Rajan Mehta", aum: "₹2.9Cr", return: "-1.3%", risk: "Conservative", color: T.amber },
-    { name: "Ananya Iyer", aum: "₹2.4Cr", return: "+3.8%", risk: "Moderate", color: T.teal },
+  const marketEvents = [
+    { time: "9:00 AM", label: "RBI Monetary Policy Statement", impact: "High", color: T.red },
+    { time: "11:30 AM", label: "TCS Q4 Earnings Call", impact: "Medium", color: T.amber },
+    { time: "2:00 PM", label: "SEBI F&O Circular — Implementation", impact: "High", color: T.red },
+    { time: "3:00 PM", label: "Nifty Monthly Options Expiry", impact: "Medium", color: T.amber },
+    { time: "Tomorrow", label: "Rajan Mehta — Client Review Scheduled", impact: "Low", color: T.blue },
+    { time: "Apr 5", label: "Q1 Compliance Disclosure Deadline", impact: "High", color: T.red },
   ];
 
-  const sectors = [
-    { name: "Technology", pct: 28, color: T.blue },
-    { name: "Banking", pct: 22, color: T.teal },
-    { name: "Consumer", pct: 15, color: T.purple },
-    { name: "Energy", pct: 20, color: T.amber },
-    { name: "Pharma", pct: 15, color: T.green },
+  const topMovers = [
+    { ticker: "RELIANCE", name: "Reliance Industries", chg: "-1.3%", up: false, clients: 8, exposure: "₹12.4Cr" },
+    { ticker: "ADANIGR", name: "Adani Green Energy", chg: "+4.2%", up: true, clients: 5, exposure: "₹8.1Cr" },
+    { ticker: "TCS", name: "Tata Consultancy", chg: "+0.8%", up: true, clients: 12, exposure: "₹21.7Cr" },
+    { ticker: "HDFCBK", name: "HDFC Bank", chg: "-0.4%", up: false, clients: 9, exposure: "₹14.3Cr" },
+    { ticker: "INFOSYS", name: "Infosys Ltd", chg: "+2.1%", up: true, clients: 7, exposure: "₹9.8Cr" },
   ];
 
-  const scenarios = [
-    { label: "RBI Rate Hike 0.5%", impact: "+1.2% Risk", up: true },
-    { label: "Global Oil Spike", impact: "-2.4% Port.", up: false },
+  const alphaData = [
+    { sector: "IT", alpha: "+6.2%", contrib: "+1.8%", up: true },
+    { sector: "Renewables", alpha: "+4.8%", contrib: "+1.2%", up: true },
+    { sector: "Banking", alpha: "+1.1%", contrib: "+0.3%", up: true },
+    { sector: "Energy", alpha: "-2.4%", contrib: "-0.6%", up: false },
   ];
+
+  const clientAttention = [
+    { name: "Rajan Mehta", issue: "Portfolio down -3.1% — below stated risk tolerance", severity: "critical", scheduled: "Tomorrow 11:00 AM" },
+    { name: "Suresh Babu", issue: "No contact in 3 weeks. New holding added without discussion.", severity: "warn", scheduled: "Not scheduled" },
+    { name: "Vikram Nair", issue: "Mandate breach unresolved for 2 days. Awaiting callback.", severity: "warn", scheduled: "Today 4:00 PM" },
+  ];
+
+  const aiDigest = [
+    { tag: "MACRO", score: 96, title: "RBI likely to hold rates — bond duration can be extended", relevance: "Affects Rajan Mehta, Suresh Babu bond holdings" },
+    { tag: "SECTOR", score: 91, title: "IT sector consensus upgrades: TCS, Infosys both revised up", relevance: "Affects 12 clients across your book" },
+    { tag: "RISK", score: 88, title: "FII net inflow ₹3,400Cr today — bullish short-term signal", relevance: "Supports current equity overweight positions" },
+  ];
+
+  const filteredMovers = activeMoversTab === "All" ? topMovers : 
+    activeMoversTab === "Gainers" ? topMovers.filter(m => m.up) :
+    topMovers.filter(m => !m.up);
 
   return (
     <div className="main-scroll fade-in">
-      {/* Risk Metrics Row */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, marginBottom: 24 }}>
-        {riskMetrics.map((m) => (
-          <div key={m.label} className={m.featured ? "card-featured" : "card"} style={{ padding: "16px 18px" }}>
-            <div style={{ fontSize: "0.63rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 6 }}>{m.label}</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span className="mono" style={{ fontSize: "1.35rem", fontWeight: 700, color: m.pos === true ? T.teal : m.pos === false ? T.red : T.navy }}>{m.val}</span>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: m.dot, flexShrink: 0 }} />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 20, marginBottom: 20 }}>
-        {/* Live Market Analysis */}
-        <div className="card" style={{ padding: 20 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-            <div className="sora" style={{ fontWeight: 700, fontSize: "1.25rem" }}>Live Market Analysis</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, border: `1px solid rgba(216,227,240,0.5)`, borderRadius: 8, padding: "4px 12px" }}>
-                <Search size={12} color={T.textSoft} />
-                <span style={{ fontSize: "0.82rem", fontWeight: 600, color: T.textMid }}>RELIANCE.NS</span>
-                <ChevronDown size={12} color={T.textSoft} />
-              </div>
-              {["1m", "5m", "1D", "1W", "1M"].map((t) => (
-                <button key={t} style={{ border: "none", background: t === "1D" ? T.navy : "transparent", color: t === "1D" ? "white" : T.textSoft, borderRadius: 5, padding: "3px 8px", fontSize: "0.75rem", fontWeight: 600, cursor: "pointer" }}>{t}</button>
-              ))}
-            </div>
-          </div>
-          <CandlestickChart />
-          {/* Insight Engine */}
-          <div style={{ marginTop: 16, border: `1px solid rgba(216,227,240,0.4)`, borderRadius: 12, padding: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-              <div style={{ width: 32, height: 32, borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <Bot size={14} color="white" />
-              </div>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: "0.88rem" }}>Insight Engine</div>
-                <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.04em" }}>ASK AI ABOUT THIS MARKET SEGMENT</div>
-              </div>
-            </div>
-            <div style={{ display: "flex", gap: 10 }}>
-              <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, border: `1px solid rgba(216,227,240,0.4)`, borderRadius: 10, padding: "8px 14px", background: T.surface }}>
-                <Sparkles size={13} color={T.teal} />
-                <input placeholder="Ask AI about this chart, trends, or predictions..." style={{ flex: 1, border: "none", background: "transparent", fontSize: "0.85rem", outline: "none", color: T.textMid }} />
-              </div>
-              <button className="grad-btn" style={{ borderRadius: 8, padding: "8px 18px", fontWeight: 700, fontSize: "0.82rem", letterSpacing: "0.04em" }} onClick={() => onPage("research")}>ANALYZE</button>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-              <span style={{ fontSize: "0.72rem", color: T.textSoft, fontWeight: 600, letterSpacing: "0.04em" }}>QUICK COMMANDS:</span>
-              {["Show RSI for Reliance", "Predict Next Resistance", "Compare with Index"].map((q) => (
-                <button key={q} className="suggest-chip" style={{ fontSize: "0.75rem", padding: "4px 10px" }}>{q}</button>
-              ))}
-            </div>
+      {/* Section A — Greeting Header */}
+      <div style={{ marginBottom: 20, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <div>
+          <h1 className="sora" style={{ fontWeight: 800, fontSize: "1.6rem", color: T.navy, marginBottom: 8 }}>Good morning, Arjun 👋</h1>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }} className="inter">
+            <span style={{ fontSize: "0.88rem", color: T.textSoft }}>Portfolio:</span>
+            <span className="mono" style={{ fontWeight: 700, color: T.teal, fontSize: "0.95rem" }}>₹482Cr</span>
+            <span style={{ color: T.teal, fontWeight: 600, fontSize: "0.85rem" }}>(+1.2%)</span>
+            <span className="live-dot" />
+            <span style={{ color: T.textSoft, fontSize: "0.75rem" }}>Live data</span>
           </div>
         </div>
+        <div style={{ background: T.white, borderRadius: 10, padding: "8px 14px", boxShadow: T.shadow, display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ width: 36, height: 36, borderRadius: "50%", background: T.gradNavy, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span className="sora" style={{ fontWeight: 700, fontSize: "0.8rem", color: T.teal }}>AS</span>
+          </div>
+          <div>
+            <div style={{ fontWeight: 600, fontSize: "0.88rem", color: T.navy }}>Arjun Sharma</div>
+            <div style={{ fontSize: "0.63rem", color: T.textSoft, letterSpacing: "0.05em" }}>PORTFOLIO MANAGER</div>
+          </div>
+          <ChevronDown size={14} color={T.textSoft} />
+        </div>
+      </div>
 
-        {/* Right panel: client summary + scenario lab */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {/* AUM Summary */}
-          <div className="card" style={{ padding: 18 }}>
-            <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 12 }}>AUM OVERVIEW</div>
-            <div className="mono" style={{ fontSize: "1.7rem", fontWeight: 700, color: T.navy }}>₹24.7Cr</div>
-            <div style={{ color: T.teal, fontWeight: 600, fontSize: "0.82rem", marginBottom: 14 }}>+2.4% this month</div>
-            <div style={{ display: "flex", gap: 16 }}>
-              {[["18", "Clients"], ["6", "Portfolios"], ["3", "Pending"]].map(([v, l]) => (
-                <div key={l}>
-                  <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 700, color: T.navy }}>{v}</div>
-                  <div style={{ fontSize: "0.72rem", color: T.textSoft }}>{l}</div>
-                </div>
-              ))}
+      {/* Section B — KPI Row */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 12, marginBottom: 24 }}>
+        <div className="card" style={{ padding: "16px 18px", borderTop: `3px solid ${T.navy}` }}>
+          <div style={{ fontSize: "0.63rem", textTransform: "uppercase", letterSpacing: "0.05em", color: T.textSoft, fontWeight: 600, marginBottom: 8 }}>TOTAL AUM</div>
+          <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 700, color: T.navy }}>₹482Cr</div>
+          <div style={{ fontSize: "0.73rem", fontWeight: 600, marginTop: 5, color: T.teal }}>+₹5.8Cr today</div>
+        </div>
+        <div className="card" style={{ padding: "16px 18px", borderTop: `3px solid ${T.teal}` }}>
+          <div style={{ fontSize: "0.63rem", textTransform: "uppercase", letterSpacing: "0.05em", color: T.textSoft, fontWeight: 600, marginBottom: 8 }}>DAY'S P&L</div>
+          <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 700, color: T.navy }}>+1.2%</div>
+          <div style={{ fontSize: "0.73rem", fontWeight: 600, marginTop: 5, color: T.textSoft }}>Across all portfolios</div>
+        </div>
+        <div className="card" style={{ padding: "16px 18px", borderTop: `3px solid ${T.blue}` }}>
+          <div style={{ fontSize: "0.63rem", textTransform: "uppercase", letterSpacing: "0.05em", color: T.textSoft, fontWeight: 600, marginBottom: 8 }}>PORTFOLIOS</div>
+          <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 700, color: T.navy }}>18 Active</div>
+          <div style={{ fontSize: "0.73rem", fontWeight: 600, marginTop: 5, color: T.amber }}>3 need attention</div>
+        </div>
+        <div className="card" style={{ padding: "16px 18px", borderTop: `3px solid ${T.red}`, boxShadow: "0 0 0 2px rgba(239,68,68,0.1), 0 2px 12px rgba(11,28,63,0.08)" }}>
+          <div style={{ fontSize: "0.63rem", textTransform: "uppercase", letterSpacing: "0.05em", color: T.textSoft, fontWeight: 600, marginBottom: 8 }}>BREACHES</div>
+          <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 700, color: T.navy }}>2 Critical</div>
+          <div style={{ fontSize: "0.73rem", fontWeight: 600, marginTop: 5, color: T.red }}>Action required today</div>
+        </div>
+        <div className="card" style={{ padding: "16px 18px", borderTop: `3px solid ${T.amber}`, boxShadow: "0 0 0 2px rgba(245,158,11,0.1), 0 2px 12px rgba(11,28,63,0.08)" }}>
+          <div style={{ fontSize: "0.63rem", textTransform: "uppercase", letterSpacing: "0.05em", color: T.textSoft, fontWeight: 600, marginBottom: 8 }}>REBAL DUE</div>
+          <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 700, color: T.navy }}>3 Pending</div>
+          <div style={{ fontSize: "0.73rem", fontWeight: 600, marginTop: 5, color: T.amber }}>AI-flagged this week</div>
+        </div>
+        <div className="card" style={{ padding: "16px 18px", borderTop: `3px solid ${T.teal}` }}>
+          <div style={{ fontSize: "0.63rem", textTransform: "uppercase", letterSpacing: "0.05em", color: T.textSoft, fontWeight: 600, marginBottom: 8 }}>AI HEALTH</div>
+          <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 700, color: T.navy }}>88/100</div>
+          <div style={{ fontSize: "0.73rem", fontWeight: 600, marginTop: 5, color: T.teal }}>Balanced Growth</div>
+        </div>
+      </div>
+
+      {/* Section C — Action Queue + Market Events */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 20, marginBottom: 20 }}>
+        {/* Action Queue */}
+        <div className="card" style={{ padding: 22 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Bell size={16} color={T.red} />
+              <h3 className="sora" style={{ fontWeight: 700, fontSize: "1.05rem", color: T.navy }}>Action Queue</h3>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <span className="chip" style={{ background: "rgba(239,68,68,0.1)", color: T.red }}>2 Critical</span>
+              <span className="chip" style={{ background: "rgba(245,158,11,0.1)", color: T.amber }}>3 Warnings</span>
+              <span className="chip chip-blue">1 Pending</span>
             </div>
           </div>
+          {actionQueue.map((item) => {
+            const iconBg = item.severity === "critical" ? "rgba(239,68,68,0.1)" : 
+                          item.severity === "warn" ? "rgba(245,158,11,0.1)" : "rgba(59,130,246,0.1)";
+            const iconColor = item.severity === "critical" ? T.red : 
+                             item.severity === "warn" ? T.amber : T.blue;
+            const IconComp = item.severity === "critical" ? AlertTriangle : 
+                            item.severity === "warn" ? Clock : FileText;
+            const chipClass = item.severity === "critical" ? "chip-red" : 
+                             item.severity === "warn" ? "chip-amber" : "chip-blue";
+            return (
+              <div key={item.id} style={{ display: "flex", gap: 14, padding: "13px 0", borderBottom: "1px solid rgba(216,227,240,0.2)", alignItems: "flex-start" }}>
+                <div style={{ width: 36, height: 36, borderRadius: 9, background: iconBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <IconComp size={15} color={iconColor} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
+                    <span className={`chip ${chipClass}`}>{item.type}</span>
+                    <span style={{ fontWeight: 700, fontSize: "0.88rem", color: T.navy }}>{item.client}</span>
+                  </div>
+                  <p style={{ fontSize: "0.8rem", color: T.textSoft, lineHeight: 1.5, marginTop: 3 }}>{item.detail}</p>
+                  <div style={{ fontSize: "0.73rem", fontWeight: 600, color: iconColor, marginTop: 4 }}>Due: {item.due}</div>
+                </div>
+                <button style={{ border: "none", background: T.surfaceLow, borderRadius: 7, padding: "5px 12px", fontSize: "0.76rem", fontWeight: 600, color: T.teal, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>
+                  Resolve →
+                </button>
+              </div>
+            );
+          })}
+        </div>
 
-          {/* Scenario Lab */}
+        {/* Market Events + FII Flow */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {/* Today's Events */}
           <div className="card" style={{ padding: 18 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <div style={{ fontWeight: 700, fontSize: "0.95rem", fontFamily: "Sora" }}>Scenario Lab</div>
-              <span className="chip chip-teal">ACTIVE</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Calendar size={14} color={T.teal} />
+                <h4 className="sora" style={{ fontWeight: 700, fontSize: "0.95rem", color: T.navy }}>Market Events</h4>
+              </div>
+              <span className="chip chip-gray">Today & Upcoming</span>
             </div>
-            {scenarios.map((s) => (
-              <div key={s.label} style={{ marginBottom: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-                  <span style={{ fontSize: "0.83rem", fontWeight: 500 }}>{s.label}</span>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: s.up ? T.teal : T.red }}>{s.impact}</span>
-                </div>
-                <div className="progress-bar">
-                  <div style={{ height: "100%", borderRadius: 3, background: s.up ? T.teal : T.red, width: s.up ? "55%" : "35%" }} />
-                </div>
+            {marketEvents.map((evt, i) => (
+              <div key={i} style={{ display: "flex", gap: 12, padding: "8px 0", borderBottom: i < marketEvents.length - 1 ? "1px solid rgba(216,227,240,0.18)" : "none", alignItems: "flex-start" }}>
+                <span className="mono" style={{ fontSize: "0.72rem", fontWeight: 700, color: T.textSoft, width: 60, flexShrink: 0 }}>{evt.time}</span>
+                <span style={{ fontSize: "0.83rem", fontWeight: 500, flex: 1, lineHeight: 1.4, color: T.textMid }}>{evt.label}</span>
+                <span className={`chip ${evt.impact === "High" ? "chip-red" : evt.impact === "Medium" ? "chip-amber" : "chip-blue"}`} style={{ fontSize: "0.6rem" }}>
+                  {evt.impact}
+                </span>
               </div>
             ))}
-            <button style={{ width: "100%", marginTop: 8, border: `1px solid ${T.teal}`, background: "transparent", color: T.teal, borderRadius: 8, padding: "9px", fontWeight: 600, fontSize: "0.82rem", cursor: "pointer" }}>
-              Launch Full Simulation
-            </button>
           </div>
-        </div>
-      </div>
 
-      {/* Bottom row */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-        {/* Sector Allocation */}
-        <div className="card" style={{ padding: 22 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <div className="sora" style={{ fontWeight: 700, fontSize: "1.05rem" }}>Portfolio Sector Allocation</div>
-            <span style={{ fontSize: "0.78rem", color: T.textSoft }}>Benchmark: Nifty 500</span>
-          </div>
-          <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
-            {sectors.slice(0, 3).map((s) => (
-              <div key={s.name} style={{ flex: 1, background: s.color, borderRadius: 8, padding: "12px 14px" }}>
-                <div style={{ color: "rgba(255,255,255,0.85)", fontSize: "0.78rem", fontWeight: 600, marginBottom: 6 }}>{s.name}</div>
-                <div className="mono" style={{ color: "white", fontSize: "1.3rem", fontWeight: 700 }}>{s.pct}%</div>
+          {/* FII/DII Flow */}
+          <div className="card" style={{ padding: 18 }}>
+            <h4 className="sora" style={{ fontWeight: 700, fontSize: "0.95rem", color: T.navy, marginBottom: 14 }}>FII / DII Flows Today</h4>
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <span style={{ fontSize: "0.82rem", color: T.textSoft }}>FII Net</span>
+                <span className="mono" style={{ fontWeight: 700, fontSize: "0.88rem", color: T.teal }}>+₹3,400Cr</span>
+                <span className="chip chip-teal">Bullish</span>
               </div>
-            ))}
-          </div>
-          <div style={{ background: "rgba(239,68,68,0.05)", border: `1px solid rgba(239,68,68,0.15)`, borderRadius: 8, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10 }}>
-            <AlertTriangle size={14} color={T.red} />
-            <p style={{ fontSize: "0.82rem", color: T.textMid }}>
-              <strong>Tech Exposure High.</strong> Rebalance suggested to mitigate sector risk.
+              <div className="progress-bar">
+                <div className="progress-fill" style={{ width: "72%" }} />
+              </div>
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <span style={{ fontSize: "0.82rem", color: T.textSoft }}>DII Net</span>
+                <span className="mono" style={{ fontWeight: 700, fontSize: "0.88rem", color: T.teal }}>+₹1,820Cr</span>
+                <span className="chip chip-teal">Supportive</span>
+              </div>
+              <div className="progress-bar">
+                <div className="progress-fill" style={{ width: "48%" }} />
+              </div>
+            </div>
+            <p style={{ fontSize: "0.75rem", color: T.textSoft, marginTop: 8, lineHeight: 1.5 }}>
+              Both FII and DII flows positive — institutional confidence confirmed for today's session.
             </p>
           </div>
         </div>
+      </div>
 
-        {/* Portfolio Optimizer */}
+      {/* Section D — Top Movers + Alpha Attribution */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+        {/* Top Movers */}
         <div className="card" style={{ padding: 22 }}>
-          <div className="sora" style={{ fontWeight: 700, fontSize: "1.05rem", marginBottom: 16 }}>Portfolio Optimizer</div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-            <div>
-              <div style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: "0.83rem", color: T.textMid }}>Risk Tolerance</span>
-                  <span style={{ fontSize: "0.83rem", fontWeight: 600, color: T.teal }}>Moderate-High</span>
-                </div>
-                <input type="range" className="range-input" min={0} max={100} defaultValue={65} />
-                <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
-                  <span style={{ fontSize: "0.67rem", color: T.textSoft }}>CONSERVATIVE</span>
-                  <span style={{ fontSize: "0.67rem", color: T.textSoft }}>AGGRESSIVE</span>
-                </div>
-              </div>
-              <div style={{ marginBottom: 16 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: "0.83rem", color: T.textMid }}>Target Return</span>
-                  <span style={{ fontSize: "0.83rem", fontWeight: 600, color: T.teal }}>14.5% p.a.</span>
-                </div>
-                <input type="range" className="range-input" min={0} max={100} defaultValue={50} />
-              </div>
-              <button className="grad-btn" style={{ borderRadius: 8, padding: "10px 16px", fontWeight: 700, fontSize: "0.82rem", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                <Wand2 size={13} /> Optimize Portfolio
-              </button>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Activity size={15} color={T.teal} />
+              <h3 className="sora" style={{ fontWeight: 700, fontSize: "1rem", color: T.navy }}>Top Movers Across Your Book</h3>
             </div>
-            <div>
-              <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
-                <DonutChart value={214} max={300} size={110} label="2.14" sublabel="SHARPE" />
-              </div>
-              <div>
-                <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>Rebalancing Strategy</div>
-                {[["Large Cap", "38%", false], ["Mid Cap", "22%", true], ["Gold ETF", "18%", true]].map(([a, r, up]) => (
-                  <div key={a} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: `1px solid rgba(216,227,240,0.2)`, fontSize: "0.82rem" }}>
-                    <span style={{ color: T.textMid }}>{a}</span>
-                    <span style={{ fontWeight: 700, color: up ? T.teal : T.red }}>{r} {up ? "↑" : "↓"}</span>
-                  </div>
-                ))}
-                <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                  <button className="grad-btn" style={{ flex: 1, borderRadius: 8, padding: "7px", fontWeight: 700, fontSize: "0.8rem" }}>Apply</button>
-                  <button style={{ flex: 1, border: `1px solid rgba(216,227,240,0.5)`, background: "white", borderRadius: 8, padding: "7px", fontWeight: 600, fontSize: "0.8rem", cursor: "pointer", color: T.textMid }}>Export</button>
+            <div style={{ display: "flex", gap: 6 }}>
+              {["All", "Gainers", "Losers"].map(t => (
+                <button key={t} className={`filter-tab${activeMoversTab === t ? " active" : ""}`} onClick={() => setActiveMoversTab(t)}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 10, padding: "6px 0 10px", borderBottom: "1px solid rgba(216,227,240,0.3)" }}>
+            <span style={{ fontSize: "0.65rem", color: T.textSoft, fontWeight: 700, letterSpacing: "0.05em" }}>STOCK</span>
+            <span style={{ fontSize: "0.65rem", color: T.textSoft, fontWeight: 700, letterSpacing: "0.05em" }}>CHANGE</span>
+            <span style={{ fontSize: "0.65rem", color: T.textSoft, fontWeight: 700, letterSpacing: "0.05em" }}>CLIENTS</span>
+            <span style={{ fontSize: "0.65rem", color: T.textSoft, fontWeight: 700, letterSpacing: "0.05em" }}>EXPOSURE</span>
+          </div>
+          {filteredMovers.map((mover, i) => (
+            <div key={i} className="row-hover" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 10, padding: "12px 0", borderBottom: "1px solid rgba(216,227,240,0.15)", alignItems: "center" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 9, background: T.surfaceLow, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.65rem", color: T.navy, flexShrink: 0 }}>
+                  {mover.ticker.slice(0, 2)}
+                </div>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: "0.85rem", color: T.navy }}>{mover.ticker}</div>
+                  <div style={{ fontSize: "0.73rem", color: T.textSoft }}>{mover.name}</div>
                 </div>
               </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                <span className="mono" style={{ fontWeight: 700, fontSize: "0.88rem", color: mover.up ? T.teal : T.red }}>{mover.chg}</span>
+                {mover.up ? <TrendingUp size={11} color={T.teal} /> : <TrendingDown size={11} color={T.red} />}
+              </div>
+              <span style={{ fontSize: "0.82rem", color: T.textSoft }}>{mover.clients} clients</span>
+              <span className="mono" style={{ fontWeight: 600, fontSize: "0.82rem", color: T.navy }}>{mover.exposure}</span>
             </div>
+          ))}
+        </div>
+
+        {/* Alpha Attribution */}
+        <div className="card" style={{ padding: 22 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Target size={15} color={T.teal} />
+              <h3 className="sora" style={{ fontWeight: 700, fontSize: "1rem", color: T.navy }}>Alpha Attribution — April</h3>
+            </div>
+            <span className="chip chip-teal">vs Nifty 50</span>
+          </div>
+          <div style={{ display: "flex", gap: 20, padding: "12px 14px", background: T.surfaceLow, borderRadius: 10, marginBottom: 16, alignItems: "center" }}>
+            <span style={{ fontSize: "0.82rem", color: T.textMid }}>Total Active Alpha:</span>
+            <span className="mono" style={{ fontSize: "1.3rem", fontWeight: 800, color: T.teal }}>+2.7%</span>
+            <span style={{ fontSize: "0.75rem", color: T.textSoft }}>this month</span>
+          </div>
+          {alphaData.map((item, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: "1px solid rgba(216,227,240,0.2)" }}>
+              <span style={{ flex: 1, fontSize: "0.88rem", fontWeight: 500, color: T.navy }}>{item.sector}</span>
+              <span className="mono" style={{ fontWeight: 700, fontSize: "0.88rem", color: item.up ? T.teal : T.red }}>{item.alpha}</span>
+              <span style={{ fontSize: "0.78rem", color: T.textSoft, width: 60, textAlign: "right" }}>{item.contrib}</span>
+              <div style={{ width: 80, height: 6, borderRadius: 3, background: T.surfaceLow }}>
+                <div style={{ height: "100%", borderRadius: 3, background: item.up ? T.teal : T.red, width: `${Math.abs(parseFloat(item.alpha)) / 8 * 100}%` }} />
+              </div>
+            </div>
+          ))}
+          <div style={{ fontSize: "0.78rem", color: T.textSoft, marginTop: 14, padding: "10px 12px", background: T.surface, borderRadius: 8, lineHeight: 1.5 }}>
+            Active bets outperforming passive benchmark by 2.7% this month. IT and Renewables sector overweights driving outperformance.
           </div>
         </div>
       </div>
 
-      {/* Floating notification */}
-      {notifVisible && (
-        <div style={{ position: "fixed", bottom: 28, right: 28, background: "white", borderRadius: 12, padding: "14px 18px", boxShadow: T.shadowMd, display: "flex", alignItems: "flex-start", gap: 12, maxWidth: 280, zIndex: 100 }} className="slide-in">
-          <div style={{ width: 34, height: 34, borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <Bot size={14} color="white" />
+      {/* Section E — AI Research Digest + Client Attention */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 8 }}>
+        {/* AI Research Digest */}
+        <div className="card" style={{ padding: 22 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Sparkles size={15} color={T.teal} />
+              <h3 className="sora" style={{ fontWeight: 700, fontSize: "1rem", color: T.navy }}>AI Research Digest</h3>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span className="live-dot" />
+              <span style={{ fontSize: "0.73rem", color: T.textSoft }}>Updated 4 min ago</span>
+            </div>
           </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: "0.85rem", marginBottom: 3 }}>Market Opportunity Detected</div>
-            <p style={{ fontSize: "0.78rem", color: T.textSoft, lineHeight: 1.5 }}>Crude oil prices dipping. Check potential impacts on Paint sector holdings.</p>
-          </div>
-          <button onClick={() => setNotifVisible(false)} style={{ border: "none", background: "transparent", cursor: "pointer", color: T.textSoft, padding: 0, flexShrink: 0 }}><X size={14} /></button>
+          {aiDigest.map((item, i) => (
+            <div key={i} style={{ display: "flex", gap: 14, padding: "13px 0", borderBottom: i < aiDigest.length - 1 ? "1px solid rgba(216,227,240,0.2)" : "none" }}>
+              <div style={{ borderRadius: 7, padding: "4px 9px", fontWeight: 700, fontSize: "0.78rem", flexShrink: 0 }} className={`mono ${item.score >= 90 ? "score-high" : "score-mid"}`}>
+                {item.score}
+              </div>
+              <div style={{ flex: 1 }}>
+                <span className="chip chip-navy" style={{ marginBottom: 5, display: "inline-block" }}>{item.tag}</span>
+                <div style={{ fontWeight: 600, fontSize: "0.87rem", lineHeight: 1.4, color: T.navy, marginBottom: 4 }}>{item.title}</div>
+                <div style={{ fontSize: "0.75rem", color: T.teal, marginTop: 4 }}>→ {item.relevance}</div>
+              </div>
+              <button style={{ border: "none", background: "transparent", color: T.teal, fontWeight: 600, fontSize: "0.76rem", cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", gap: 3 }}>
+                Ask AI <Bot size={11} />
+              </button>
+            </div>
+          ))}
         </div>
-      )}
+
+        {/* Clients Needing Attention */}
+        <div className="card" style={{ padding: 22 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Users size={15} color={T.amber} />
+              <h3 className="sora" style={{ fontWeight: 700, fontSize: "1rem", color: T.navy }}>Clients Needing Attention</h3>
+            </div>
+            <span className="chip chip-amber">3 flagged</span>
+          </div>
+          {clientAttention.map((item, i) => {
+            const isCritical = item.severity === "critical";
+            return (
+              <div key={i} style={{ display: "flex", gap: 14, padding: "13px 0", borderBottom: i < clientAttention.length - 1 ? "1px solid rgba(216,227,240,0.2)" : "none", alignItems: "flex-start" }}>
+                <div style={{ width: 36, height: 36, borderRadius: 9, background: isCritical ? "rgba(239,68,68,0.1)" : "rgba(245,158,11,0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  {isCritical ? <AlertTriangle size={14} color={T.red} /> : <Clock size={14} color={T.amber} />}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.88rem", color: T.navy, marginBottom: 2 }}>{item.name}</div>
+                  <p style={{ fontSize: "0.8rem", color: T.textSoft, lineHeight: 1.5, marginTop: 2 }}>{item.issue}</p>
+                  <div style={{ marginTop: 5, display: "flex", alignItems: "center", gap: 5 }}>
+                    <Calendar size={11} color={T.textSoft} />
+                    <span style={{ fontSize: "0.73rem", fontWeight: 600, color: item.scheduled === "Not scheduled" ? T.red : T.teal }}>
+                      {item.scheduled}
+                    </span>
+                  </div>
+                </div>
+                <button style={{ border: "none", background: T.surfaceLow, borderRadius: 7, padding: "5px 12px", fontSize: "0.76rem", fontWeight: 600, color: T.teal, cursor: "pointer", flexShrink: 0 }}>
+                  Contact →
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

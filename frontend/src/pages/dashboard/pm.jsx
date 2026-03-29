@@ -3,7 +3,8 @@ import ReactMarkdown from "react-markdown";
 import {
   LayoutDashboard, Sigma, Crosshair, Boxes, FlaskConical, GitBranch, Shield, Bot, Newspaper,
   Search, Bell, Settings, UserCheck, ChevronDown, TrendingUp, TrendingDown, Zap, AlertTriangle,
-  ArrowUpRight, ArrowDownRight, Share2, Filter, PieChart, Activity, Info, LogOut
+  ArrowUpRight, ArrowDownRight, Share2, Filter, PieChart, Activity, Info, LogOut, Briefcase,
+  Plus, ChevronRight, Sparkles, CheckCircle, X
 } from "lucide-react";
 import { sendChatMessage, getUserProfile, getPortfolioByRole } from "../../services/chatApi";
 
@@ -62,16 +63,34 @@ const css = `
   .sources-block code { font-size: 0.8em; }
   details[open] .sources-arrow { transform: rotate(90deg); }
   .sources-arrow { transition: transform 0.2s ease; display: inline-flex; }
+
+  /* ── ManagePortfolios utility classes ── */
+  .main-scroll { overflow-y: auto; height: calc(100vh - 92px); padding: 28px 32px 48px; }
+  .porto-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(11,28,63,0.08); }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(11,28,63,0.08); }
+  .grad-btn { background: linear-gradient(135deg,#00BFA5,#0B1C3F); color:#fff; border:none; cursor:pointer; transition:filter 0.2s; }
+  .grad-btn:hover { filter: brightness(1.1); }
+  .chip { border-radius: 6px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; }
+  .chip-teal { background: rgba(0,191,165,0.1); color: #00BFA5; }
+  .chip-amber { background: rgba(245,158,11,0.1); color: #F59E0B; }
+  .chip-red { background: rgba(239,68,68,0.08); color: #EF4444; }
+  .chip-blue { background: rgba(59,130,246,0.1); color: #3B82F6; }
+  .chip-gray { background: #F4F7FB; color: #718096; }
+  .suggest-chip { border: 1px solid rgba(216,227,240,0.6); border-radius: 20px; padding: 5px 14px; font-size: 0.82rem; cursor: pointer; background: white; color: #0B1C3F; transition: all 0.15s; white-space: nowrap; }
+  .suggest-chip:hover { border-color: #00BFA5; color: #00BFA5; }
+  .input-field { border: 1px solid rgba(216,227,240,0.45); border-radius: 10px; background: white; font-family: 'Inter', sans-serif; padding: 9px 14px; font-size: 0.88rem; width: 100%; outline: none; color: #0B1C3F; transition: border 0.2s, box-shadow 0.2s; resize: vertical; }
+  .input-field:focus { border-color: #00BFA5; box-shadow: 0 0 0 3px rgba(0,191,165,0.1); }
+  .row-hover:hover { background: rgba(0,191,165,0.03); cursor: pointer; }
+  .porto-client-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(11,28,63,0.08); padding: 22px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+  .porto-client-card:hover { transform: translateY(-2px); box-shadow: 0 4px 24px rgba(11,28,63,0.12); }
+  .shadow-md { box-shadow: 0 4px 24px rgba(11,28,63,0.12); }
 `;
 
 const nav = [
   { id: "pm-dashboard", label: "Command Center", icon: LayoutDashboard },
-  { id: "pm-risk", label: "Risk Engine", icon: Sigma },
+  { id: "pm-manage", label: "Manage Portfolios", icon: Briefcase },
   { id: "pm-optimizer", label: "Optimization", icon: Crosshair },
   { id: "pm-funds", label: "Fund Universe", icon: Boxes },
-  { id: "pm-stress", label: "Stress Testing", icon: FlaskConical },
-  { id: "pm-attribution", label: "Attribution", icon: GitBranch },
-  { id: "pm-compliance", label: "Compliance", icon: Shield },
   { id: "pm-research", label: "AI Research", icon: Bot },
   { id: "pm-marketintel", label: "Market Intel", icon: Newspaper },
 ];
@@ -367,6 +386,685 @@ function FundUniverse() {
       </div>
     </div>
   );
+}
+
+function ManagePortfolios() {
+  const [view, setView] = useState("list"); // "list" | "detail" | "new"
+  const [selectedClient, setSelectedClient] = useState(null);
+
+  const [clients, setClients] = useState([
+    {
+      id: 1, name: "Vikram Nair", initials: "VN", color: "#3B82F6",
+      mandate: "Aggressive Growth", riskBand: "High", horizon: "7 Years",
+      aum: "₹4.2Cr", aumRaw: 4.2, invested: "₹3.8Cr", returns: "+₹0.4Cr",
+      returnPct: "+10.5%", up: true, alpha: "+3.2%", sharpe: "2.14",
+      beta: "1.31", maxDrawdown: "-9.4%", volatility: "21.3%",
+      sectors: [
+        { name: "Technology", pct: 42, val: "₹1.76Cr", color: "#3B82F6" },
+        { name: "Banking", pct: 28, val: "₹1.18Cr", color: "#00BFA5" },
+        { name: "Pharma", pct: 30, val: "₹1.26Cr", color: "#8B5CF6" },
+      ],
+      holdings: [
+        { ticker: "TCS", name: "Tata Consultancy", shares: "420", val: "₹72.4L", chg: "+2.1%", up: true },
+        { ticker: "IB", name: "ICICI Bank", shares: "1,200", val: "₹54.2L", chg: "+0.8%", up: true },
+        { ticker: "IN", name: "Infosys", shares: "600", val: "₹48.6L", chg: "-0.4%", up: false },
+        { ticker: "SB", name: "SBI", shares: "2,100", val: "₹41.1L", chg: "+1.3%", up: true },
+      ],
+      aiInsights: [
+        { type: "warn", text: "Tech allocation 42% exceeds mandate cap of 35%. Consider trimming TCS." },
+        { type: "pos", text: "Sharpe of 2.14 is 18% above peer benchmark. Portfolio efficiency is strong." },
+        { type: "warn", text: "Beta of 1.31 signals high market sensitivity. Monitor during volatility events." },
+      ],
+      milestones: [
+        { label: "Portfolio Opened", date: "Jan 2022" },
+        { label: "First Rebalance", date: "Jul 2022" },
+        { label: "Alpha Target Hit", date: "Mar 2023" },
+        { label: "Drawdown Event", date: "Oct 2023" },
+        { label: "Recovery & ATH", date: "Feb 2024" },
+      ],
+      equityCurve: [38, 41, 40, 44, 43, 47, 50, 49, 53, 55, 58, 62],
+      status: "Active", lastReview: "2 days ago",
+    },
+    {
+      id: 2, name: "Priya Sharma", initials: "PS", color: "#00BFA5",
+      mandate: "Balanced Income", riskBand: "Moderate", horizon: "5 Years",
+      aum: "₹3.7Cr", aumRaw: 3.7, invested: "₹3.4Cr", returns: "+₹0.3Cr",
+      returnPct: "+8.8%", up: true, alpha: "+1.9%", sharpe: "1.87",
+      beta: "0.84", maxDrawdown: "-6.1%", volatility: "14.7%",
+      sectors: [
+        { name: "Mutual Funds", pct: 50, val: "₹1.85Cr", color: "#00BFA5" },
+        { name: "Equity", pct: 30, val: "₹1.11Cr", color: "#3B82F6" },
+        { name: "Bonds", pct: 20, val: "₹0.74Cr", color: "#F59E0B" },
+      ],
+      holdings: [
+        { ticker: "MF", name: "Parag Parikh Flexi", shares: "4,200 units", val: "₹92.1L", chg: "+1.2%", up: true },
+        { ticker: "HU", name: "HUL", shares: "800", val: "₹38.4L", chg: "+0.6%", up: true },
+        { ticker: "NB", name: "Nifty BeES ETF", shares: "2,400", val: "₹31.2L", chg: "+0.9%", up: true },
+      ],
+      aiInsights: [
+        { type: "pos", text: "Bond allocation provides strong downside cushion. Max drawdown well within 8% mandate." },
+        { type: "pos", text: "MF selection outperforming benchmark by 2.1% over trailing 12 months." },
+      ],
+      milestones: [
+        { label: "Portfolio Opened", date: "Mar 2021" },
+        { label: "First Rebalance", date: "Sep 2021" },
+        { label: "Debt Restructured", date: "Apr 2023" },
+        { label: "Return Target Met", date: "Jan 2024" },
+      ],
+      equityCurve: [34, 35, 36, 35, 37, 38, 39, 40, 41, 43, 44, 46],
+      status: "Active", lastReview: "Today",
+    },
+    {
+      id: 3, name: "Rajan Mehta", initials: "RM", color: "#F59E0B",
+      mandate: "Capital Preservation", riskBand: "Low", horizon: "3 Years",
+      aum: "₹2.9Cr", aumRaw: 2.9, invested: "₹3.1Cr", returns: "-₹0.2Cr",
+      returnPct: "-6.4%", up: false, alpha: "-1.1%", sharpe: "0.72",
+      beta: "0.61", maxDrawdown: "-12.3%", volatility: "11.2%",
+      sectors: [
+        { name: "Bonds", pct: 60, val: "₹1.74Cr", color: "#F59E0B" },
+        { name: "Fixed Deposits", pct: 20, val: "₹0.58Cr", color: "#94A3B8" },
+        { name: "Equity", pct: 20, val: "₹0.58Cr", color: "#3B82F6" },
+      ],
+      holdings: [
+        { ticker: "GB", name: "Govt Bond 2027", shares: "500 units", val: "₹1.12Cr", chg: "-0.3%", up: false },
+        { ticker: "FD", name: "HDFC FD 7.1%", shares: "1 FD", val: "₹58.0L", chg: "+0.6%", up: true },
+        { ticker: "RL", name: "Reliance", shares: "180", val: "₹22.8L", chg: "-1.3%", up: false },
+      ],
+      aiInsights: [
+        { type: "warn", text: "Portfolio is underperforming its own conservative benchmark. Review bond fund duration." },
+        { type: "warn", text: "Negative alpha detected. Suggest switching 10% of bond allocation to short-duration funds." },
+      ],
+      milestones: [
+        { label: "Portfolio Opened", date: "Jul 2020" },
+        { label: "Equity Reduced", date: "Mar 2022" },
+        { label: "Drawdown Event", date: "Jun 2022" },
+        { label: "Partial Recovery", date: "Dec 2023" },
+      ],
+      equityCurve: [31, 33, 32, 30, 29, 30, 31, 30, 29, 30, 31, 29],
+      status: "Review Needed", lastReview: "1 week ago",
+    },
+    {
+      id: 4, name: "Ananya Iyer", initials: "AI", color: "#8B5CF6",
+      mandate: "Tech & Green Growth", riskBand: "High", horizon: "10 Years",
+      aum: "₹2.4Cr", aumRaw: 2.4, invested: "₹2.1Cr", returns: "+₹0.3Cr",
+      returnPct: "+14.3%", up: true, alpha: "+5.1%", sharpe: "2.34",
+      beta: "1.44", maxDrawdown: "-8.9%", volatility: "23.8%",
+      sectors: [
+        { name: "Technology", pct: 35, val: "₹0.84Cr", color: "#3B82F6" },
+        { name: "Renewables", pct: 35, val: "₹0.84Cr", color: "#00BFA5" },
+        { name: "Consumer", pct: 30, val: "₹0.72Cr", color: "#8B5CF6" },
+      ],
+      holdings: [
+        { ticker: "AG", name: "Adani Green", shares: "240", val: "₹48.2L", chg: "+4.2%", up: true },
+        { ticker: "TP", name: "Tata Power", shares: "1,100", val: "₹41.8L", chg: "+2.8%", up: true },
+        { ticker: "WI", name: "Wipro", shares: "900", val: "₹38.1L", chg: "-0.9%", up: false },
+      ],
+      aiInsights: [
+        { type: "pos", text: "Green energy holdings perfectly positioned for ₹45B subsidy tailwind in FY25." },
+        { type: "pos", text: "Best alpha performer across your book at +5.1%. Maintain current positioning." },
+        { type: "warn", text: "High beta of 1.44 — advise client of elevated risk during market corrections." },
+      ],
+      milestones: [
+        { label: "Portfolio Opened", date: "Sep 2022" },
+        { label: "Green Tilt Added", date: "Jan 2023" },
+        { label: "First Rebalance", date: "Aug 2023" },
+        { label: "ATH Achieved", date: "Mar 2024" },
+      ],
+      equityCurve: [21, 22, 24, 23, 26, 27, 29, 31, 30, 33, 35, 38],
+      status: "Active", lastReview: "Today",
+    },
+  ]);
+
+  const [newClient, setNewClient] = useState({
+    name: "", mandate: "", riskBand: "", horizon: "", investedAmount: "", notes: ""
+  });
+  const [formError, setFormError] = useState("");
+
+  // ─── LIST VIEW ─────────────────────────────────────────────────────────
+  if (view === "list") {
+    const totalAUM = clients.reduce((sum, c) => sum + c.aumRaw, 0);
+    const activeCount = clients.filter(c => c.status === "Active").length;
+    const reviewNeededCount = clients.filter(c => c.status === "Review Needed").length;
+    const avgReturn = (clients.reduce((sum, c) => sum + parseFloat(c.returnPct.replace(/[^0-9.-]/g, '')), 0) / clients.length).toFixed(1);
+    const bestPerformer = clients.reduce((best, c) => {
+      const ret = parseFloat(c.returnPct.replace(/[^0-9.-]/g, ''));
+      const bestRet = parseFloat(best.returnPct.replace(/[^0-9.-]/g, ''));
+      return ret > bestRet ? c : best;
+    });
+
+    return (
+      <div className="main-scroll">
+        {/* Page Header */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 20 }}>
+          <div>
+            <h1 className="sora" style={{ fontWeight: 800, fontSize: "1.8rem", color: C.navy, marginBottom: 6 }}>Manage Portfolios</h1>
+            <p className="inter" style={{ fontSize: "0.88rem", color: C.soft }}>Complete oversight of all client portfolios under management</p>
+          </div>
+          <button className="grad-btn" onClick={() => setView("new")} style={{ borderRadius: 8, padding: "10px 18px", fontWeight: 700, fontSize: "0.84rem" }}>
+            + Add New Client
+          </button>
+        </div>
+
+        {/* Aggregate KPI Strip */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 14, marginBottom: 28 }}>
+          <div className="card" style={{ padding: "16px 20px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>CLIENTS MANAGED</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: C.navy }}>{clients.length}</div>
+            <div style={{ fontSize: "0.75rem", color: C.teal, marginTop: 4 }}>+1 this quarter</div>
+          </div>
+          <div className="card" style={{ padding: "16px 20px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>TOTAL AUM</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: C.navy }}>₹{totalAUM.toFixed(1)}Cr</div>
+            <div style={{ fontSize: "0.75rem", color: C.soft, marginTop: 4 }}>computed as sum of all client aumRaw formatted</div>
+          </div>
+          <div className="card" style={{ padding: "16px 20px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>ACTIVE PORTFOLIOS</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: C.navy }}>{activeCount}</div>
+            <div style={{ fontSize: "0.75rem", color: C.amber, marginTop: 4 }}>{reviewNeededCount} needs review</div>
+          </div>
+          <div className="card" style={{ padding: "16px 20px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>AVG PORTFOLIO RETURN</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: C.navy }}>+{avgReturn}%</div>
+            <div style={{ fontSize: "0.75rem", color: C.teal, marginTop: 4 }}>vs Nifty +4.2%</div>
+          </div>
+          <div className="card" style={{ padding: "16px 20px", borderTop: `3px solid ${C.teal}` }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>BEST PERFORMER</div>
+            <div style={{ fontSize: "0.95rem", fontWeight: 700, color: C.navy }}>{bestPerformer.name}</div>
+            <div style={{ fontSize: "0.75rem", color: C.teal, marginTop: 4 }}>{bestPerformer.returnPct}</div>
+          </div>
+          <div className="card" style={{ padding: "16px 20px", borderTop: `3px solid ${C.red}` }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>ALERTS TODAY</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: C.navy }}>3</div>
+            <div style={{ fontSize: "0.75rem", color: C.red, marginTop: 4 }}>2 compliance, 1 drift</div>
+          </div>
+        </div>
+
+        {/* Client Portfolio Cards Grid */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 18 }}>
+          {clients.map(client => {
+            const lineColor = client.equityCurve[client.equityCurve.length - 1] > client.equityCurve[0] ? C.teal : C.red;
+            const width = 100;
+            const height = 48;
+            const max = Math.max(...client.equityCurve);
+            const min = Math.min(...client.equityCurve);
+            const range = max - min || 1;
+            const points = client.equityCurve.map((val, i) => {
+              const x = (i / (client.equityCurve.length - 1)) * width;
+              const y = height - ((val - min) / range) * height;
+              return `${x},${y}`;
+            }).join(' ');
+            const polygonPoints = `0,${height} ${points} ${width},${height}`;
+
+            return (
+              <div
+                key={client.id}
+                className="porto-client-card"
+                onClick={() => { setSelectedClient(client); setView("detail"); }}
+              >
+                {/* Card Header */}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div style={{ width: 44, height: 44, borderRadius: 12, background: client.color + "22", color: client.color, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.9rem" }} className="sora">
+                      {client.initials}
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: "0.95rem", color: C.navy }}>{client.name}</div>
+                      <div style={{ fontSize: "0.78rem", color: C.soft }}>{client.mandate}</div>
+                    </div>
+                  </div>
+                  <div className={client.status === "Active" ? "chip-teal" : "chip-amber"} style={{ borderRadius: 6, fontSize: "0.6875rem", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", padding: "3px 8px" }}>
+                    {client.status}
+                  </div>
+                </div>
+
+                {/* AUM + Return Row */}
+                <div style={{ marginTop: 14, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+                  <div>
+                    <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 4 }}>AUM</div>
+                    <div className="mono" style={{ fontSize: "1.4rem", fontWeight: 700, color: C.navy }}>{client.aum}</div>
+                  </div>
+                  <div style={{ fontSize: "1.1rem", fontWeight: 700, color: client.up ? C.teal : C.red }}>
+                    {client.returnPct}
+                  </div>
+                </div>
+
+                {/* Mini Equity Curve */}
+                <div style={{ marginTop: 14 }}>
+                  <svg width="100%" height="48" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+                    <polygon points={polygonPoints} fill={lineColor} opacity="0.08" />
+                    <polyline points={points} fill="none" stroke={lineColor} strokeWidth="2" />
+                  </svg>
+                </div>
+
+                {/* Key Metrics Row */}
+                <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+                  <div>
+                    <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 2 }}>SHARPE</div>
+                    <div className="mono" style={{ fontSize: "0.88rem", fontWeight: 700, color: C.navy }}>{client.sharpe}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 2 }}>BETA</div>
+                    <div className="mono" style={{ fontSize: "0.88rem", fontWeight: 700, color: C.navy }}>{client.beta}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 2 }}>RISK</div>
+                    <div className={client.riskBand === "Low" ? "chip-blue" : client.riskBand === "Moderate" ? "chip-teal" : "chip-red"} style={{ borderRadius: 6, fontSize: "0.6875rem", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", padding: "3px 8px", display: "inline-block" }}>
+                      {client.riskBand}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer Row */}
+                <div style={{ marginTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 12, borderTop: "1px solid rgba(216,227,240,0.25)" }}>
+                  <div style={{ fontSize: "0.75rem", color: C.soft }}>Last reviewed: {client.lastReview}</div>
+                  <div style={{ fontSize: "0.78rem", fontWeight: 600, color: C.teal }}>View Full Analysis →</div>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Add New Client Card */}
+          <div
+            onClick={() => setView("new")}
+            style={{
+              padding: 22,
+              border: "2px dashed rgba(0,191,165,0.3)",
+              background: "transparent",
+              borderRadius: 12,
+              cursor: "pointer",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              minHeight: 240,
+              transition: "all 0.2s"
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = C.teal; e.currentTarget.style.background = "rgba(0,191,165,0.03)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(0,191,165,0.3)"; e.currentTarget.style.background = "transparent"; }}
+          >
+            <Plus size={32} color={C.teal} />
+            <div className="sora" style={{ fontWeight: 700, fontSize: "0.95rem", color: C.navy, marginTop: 12 }}>Add New Client Portfolio</div>
+            <div style={{ fontSize: "0.8rem", color: C.soft, marginTop: 6 }}>Set up a new client mandate</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── DETAIL VIEW ───────────────────────────────────────────────────────
+  if (view === "detail" && selectedClient) {
+    const client = selectedClient;
+    const width = 100;
+    const height = 160;
+    const max = Math.max(...client.equityCurve);
+    const min = Math.min(...client.equityCurve);
+    const range = max - min || 1;
+    const points = client.equityCurve.map((val, i) => {
+      const x = (i / (client.equityCurve.length - 1)) * width;
+      const y = height - ((val - min) / range) * height;
+      return `${x},${y}`;
+    }).join(' ');
+    const polygonPoints = `0,${height} ${points} ${width},${height}`;
+    const lineColor = client.equityCurve[client.equityCurve.length - 1] > client.equityCurve[0] ? C.teal : C.red;
+
+    return (
+      <div className="main-scroll">
+        {/* Back Nav */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24, cursor: "pointer" }} onClick={() => setView("list")}>
+          <ChevronRight size={20} color={C.teal} style={{ transform: "rotate(180deg)" }} />
+          <span style={{ fontSize: "0.85rem", color: C.soft }}>Back to All Portfolios</span>
+        </div>
+
+        {/* Client Hero Row */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div style={{ width: 52, height: 52, borderRadius: 12, background: client.color + "22", color: client.color, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "1.1rem" }} className="sora">
+              {client.initials}
+            </div>
+            <div>
+              <h1 className="sora" style={{ fontSize: "1.6rem", fontWeight: 700, color: C.navy, marginBottom: 4 }}>{client.name}</h1>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span className="chip-teal" style={{ borderRadius: 6, fontSize: "0.6875rem", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", padding: "3px 8px" }}>{client.mandate}</span>
+                <span style={{ fontSize: "0.8rem", color: C.soft }}>Client since {client.milestones[0].date}</span>
+              </div>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button style={{ border: `1px solid ${C.border}`, background: "white", borderRadius: 8, padding: "10px 16px", fontSize: "0.84rem", fontWeight: 600, cursor: "pointer", color: C.navy }}>
+              Generate Report
+            </button>
+            <button className="grad-btn" style={{ borderRadius: 8, padding: "10px 16px", fontSize: "0.84rem", fontWeight: 700 }}>
+              Rebalance Portfolio
+            </button>
+          </div>
+        </div>
+
+        {/* Risk Metric Strip */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 14, marginBottom: 24 }}>
+          <div className="card" style={{ padding: "14px 18px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 6 }}>AUM</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: C.navy }}>{client.aum}</div>
+          </div>
+          <div className="card" style={{ padding: "14px 18px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 6 }}>INVESTED</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: C.navy }}>{client.invested}</div>
+          </div>
+          <div className="card" style={{ padding: "14px 18px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 6 }}>TOTAL RETURNS</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: client.up ? C.teal : C.red }}>{client.returns}</div>
+          </div>
+          <div className="card" style={{ padding: "14px 18px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 6 }}>SHARPE RATIO</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: C.navy }}>{client.sharpe}</div>
+          </div>
+          <div className="card" style={{ padding: "14px 18px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 6 }}>ALPHA</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: client.alpha.startsWith('+') ? C.teal : C.red }}>{client.alpha}</div>
+          </div>
+          <div className="card" style={{ padding: "14px 18px" }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 6 }}>MAX DRAWDOWN</div>
+            <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: C.red }}>{client.maxDrawdown}</div>
+          </div>
+        </div>
+
+        {/* Main Content Grid */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+          {/* Equity Curve */}
+          <div className="card" style={{ padding: 22 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+              <h3 className="sora" style={{ fontWeight: 700, fontSize: "1rem", color: C.navy }}>Portfolio Equity Curve</h3>
+              <span className="chip-teal" style={{ borderRadius: 6, fontSize: "0.6875rem", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", padding: "3px 8px" }}>LIVE</span>
+            </div>
+            <svg width="100%" height="160" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+              <polygon points={polygonPoints} fill={lineColor} opacity="0.08" />
+              <polyline points={points} fill="none" stroke={lineColor} strokeWidth="2" />
+            </svg>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.65rem", color: C.soft, marginTop: 10 }}>
+              {["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map(m => (
+                <span key={m}>{m}</span>
+              ))}
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.border}` }}>
+              <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.teal }} />
+                  <span style={{ fontSize: "0.75rem", color: C.soft }}>Portfolio Net</span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.soft }} />
+                  <span style={{ fontSize: "0.75rem", color: C.soft }}>Benchmark (Nifty)</span>
+                </div>
+              </div>
+              <span style={{ fontSize: "0.75rem", color: C.teal, fontWeight: 600, cursor: "pointer" }}>Download Detailed CSV Report</span>
+            </div>
+          </div>
+
+          {/* Sector Allocation */}
+          <div className="card" style={{ padding: 22 }}>
+            <h3 className="sora" style={{ fontWeight: 700, fontSize: "1rem", color: C.navy, marginBottom: 16 }}>Sector Allocation & Performance</h3>
+            <div style={{ display: "grid", gap: 10 }}>
+              {client.sectors.map((sector, i) => (
+                <div
+                  key={i}
+                  style={{
+                    background: sector.color,
+                    borderRadius: 10,
+                    padding: 16,
+                    height: i === 0 && sector.pct > 35 ? 120 : 80,
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between"
+                  }}
+                >
+                  <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "white" }}>{sector.name}</div>
+                  <div className="mono" style={{ fontSize: "1.3rem", fontWeight: 700, color: "white" }}>{sector.pct}%</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Holdings Table */}
+          <div className="card" style={{ padding: 22 }}>
+            <h3 className="sora" style={{ fontWeight: 700, fontSize: "1rem", color: C.navy, marginBottom: 16 }}>Current Holdings</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 10, fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 10, paddingBottom: 8, borderBottom: `1px solid ${C.border}` }}>
+              <div>SYMBOL</div>
+              <div>SHARES</div>
+              <div>VALUE</div>
+              <div>CHANGE</div>
+            </div>
+            {client.holdings.map((h, i) => (
+              <div key={i} className="row-hover" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 10, padding: "10px 0", borderBottom: i < client.holdings.length - 1 ? `1px solid rgba(216,227,240,0.25)` : "none", alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: C.teal + "22", color: C.teal, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.7rem" }}>
+                    {h.ticker}
+                  </div>
+                  <div style={{ fontSize: "0.82rem", fontWeight: 600, color: C.navy }}>{h.name}</div>
+                </div>
+                <div className="mono" style={{ fontSize: "0.82rem", color: C.soft }}>{h.shares}</div>
+                <div className="mono" style={{ fontSize: "0.85rem", fontWeight: 700, color: C.navy }}>{h.val}</div>
+                <div className="mono" style={{ fontSize: "0.82rem", fontWeight: 700, color: h.up ? C.teal : C.red }}>{h.chg}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* AI Insights + Timeline */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            {/* AI Insights */}
+            <div className="card" style={{ padding: 20 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+                <Sparkles size={18} color={C.teal} />
+                <h3 className="sora" style={{ fontWeight: 700, fontSize: "0.95rem", color: C.navy }}>AI Insights</h3>
+              </div>
+              {client.aiInsights.map((insight, i) => (
+                <div key={i} style={{ display: "flex", gap: 10, marginBottom: i < client.aiInsights.length - 1 ? 12 : 0 }}>
+                  {insight.type === "pos" ? (
+                    <CheckCircle size={18} color={C.teal} style={{ flexShrink: 0, marginTop: 2 }} />
+                  ) : (
+                    <AlertTriangle size={18} color={C.amber} style={{ flexShrink: 0, marginTop: 2 }} />
+                  )}
+                  <div style={{ fontSize: "0.83rem", color: C.soft, lineHeight: 1.5 }}>{insight.text}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Portfolio Timeline */}
+            <div className="card" style={{ padding: 20 }}>
+              <h3 className="sora" style={{ fontWeight: 700, fontSize: "0.95rem", color: C.navy, marginBottom: 14 }}>Portfolio Timeline</h3>
+              {client.milestones.map((m, i) => (
+                <div key={i} style={{ display: "flex", gap: 12, marginBottom: i < client.milestones.length - 1 ? 16 : 0 }}>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                    <div style={{ width: 6, height: 6, borderRadius: "50%", background: C.teal, flexShrink: 0 }} />
+                    {i < client.milestones.length - 1 && (
+                      <div style={{ width: 1, flex: 1, borderLeft: `1px dashed ${C.teal}`, marginTop: 4, marginBottom: 4, minHeight: 20 }} />
+                    )}
+                  </div>
+                  <div style={{ flex: 1, paddingBottom: i < client.milestones.length - 1 ? 4 : 0 }}>
+                    <div style={{ fontSize: "0.85rem", fontWeight: 700, color: C.navy }}>{m.label}</div>
+                    <div style={{ fontSize: "0.75rem", color: C.soft, marginTop: 2 }}>{m.date}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── NEW CLIENT FORM ───────────────────────────────────────────────────
+  if (view === "new") {
+    const mandateOptions = ["Aggressive Growth", "Balanced Income", "Capital Preservation", "Tech & Green Growth", "Dividend Income", "Custom"];
+    const riskOptions = ["Low", "Moderate", "Moderate-High", "High"];
+    const horizonOptions = ["1–2 Years", "3–5 Years", "5–7 Years", "7–10 Years", "10+ Years"];
+
+    const handleSubmit = () => {
+      if (!newClient.name || !newClient.mandate || !newClient.riskBand) {
+        setFormError("Please fill in all required fields: Name, Mandate, and Risk Band");
+        return;
+      }
+      setFormError("");
+
+      const initials = newClient.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+      const colors = ["#3B82F6", "#00BFA5", "#F59E0B", "#8B5CF6", "#EF4444"];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+
+      const newClientObj = {
+        id: clients.length + 1,
+        name: newClient.name,
+        initials,
+        color,
+        mandate: newClient.mandate,
+        riskBand: newClient.riskBand,
+        horizon: newClient.horizon || "5 Years",
+        aum: "₹0",
+        aumRaw: 0,
+        invested: newClient.investedAmount || "₹0",
+        returns: "₹0",
+        returnPct: "0%",
+        up: true,
+        alpha: "—",
+        sharpe: "—",
+        beta: "—",
+        maxDrawdown: "—",
+        volatility: "—",
+        sectors: [],
+        holdings: [],
+        aiInsights: [],
+        milestones: [
+          { label: "Portfolio Opened", date: new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) }
+        ],
+        equityCurve: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        status: "Onboarding",
+        lastReview: "Just now"
+      };
+
+      setClients([...clients, newClientObj]);
+      setView("list");
+      setNewClient({ name: "", mandate: "", riskBand: "", horizon: "", investedAmount: "", notes: "" });
+      setFormError("");
+    };
+
+    return (
+      <div className="main-scroll">
+        <div className="card" style={{ maxWidth: 680, margin: "0 auto", padding: 36, position: "relative" }}>
+          <X size={20} style={{ position: "absolute", top: 24, right: 24, cursor: "pointer", color: C.soft }} onClick={() => setView("list")} />
+          
+          <h2 className="sora" style={{ fontWeight: 800, fontSize: "1.4rem", color: C.navy, marginBottom: 6 }}>Add New Client Portfolio</h2>
+          <p style={{ fontSize: "0.88rem", color: C.soft, marginBottom: 28 }}>Define the client mandate, risk profile, and investment parameters</p>
+
+          {/* Client Full Name */}
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>CLIENT FULL NAME</div>
+            <input
+              className="input-field"
+              type="text"
+              value={newClient.name}
+              onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
+              placeholder="e.g. Rajesh Kumar"
+            />
+          </div>
+
+          {/* Investment Mandate */}
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>INVESTMENT MANDATE</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {mandateOptions.map(opt => (
+                <button
+                  key={opt}
+                  className={newClient.mandate === opt ? "grad-btn" : "suggest-chip"}
+                  style={newClient.mandate === opt ? { borderRadius: 20, padding: "5px 14px", fontSize: "0.82rem" } : {}}
+                  onClick={() => setNewClient({ ...newClient, mandate: opt })}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Risk Band */}
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>RISK BAND</div>
+            <div style={{ display: "flex", gap: 8 }}>
+              {riskOptions.map((opt, i) => {
+                const chipClass = i === 0 ? "chip-blue" : i === 1 ? "chip-teal" : i === 2 ? "chip-amber" : "chip-red";
+                const isSelected = newClient.riskBand === opt;
+                return (
+                  <button
+                    key={opt}
+                    className={isSelected ? chipClass : "suggest-chip"}
+                    style={isSelected ? { borderRadius: 20, padding: "5px 14px", fontSize: "0.82rem", border: "none" } : {}}
+                    onClick={() => setNewClient({ ...newClient, riskBand: opt })}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Investment Horizon */}
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>INVESTMENT HORIZON</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {horizonOptions.map(opt => (
+                <button
+                  key={opt}
+                  className={newClient.horizon === opt ? "grad-btn" : "suggest-chip"}
+                  style={newClient.horizon === opt ? { borderRadius: 20, padding: "5px 14px", fontSize: "0.82rem" } : {}}
+                  onClick={() => setNewClient({ ...newClient, horizon: opt })}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Initial Invested Amount */}
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>INITIAL INVESTED AMOUNT</div>
+            <input
+              className="input-field mono"
+              type="text"
+              value={newClient.investedAmount}
+              onChange={(e) => setNewClient({ ...newClient, investedAmount: e.target.value })}
+              placeholder="e.g. ₹2,50,00,000"
+            />
+          </div>
+
+          {/* Notes / Strategy Brief */}
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.05em", textTransform: "uppercase", color: C.soft, marginBottom: 8 }}>NOTES / STRATEGY BRIEF</div>
+            <textarea
+              className="input-field"
+              rows="3"
+              value={newClient.notes}
+              onChange={(e) => setNewClient({ ...newClient, notes: e.target.value })}
+              placeholder="Client goals, constraints, exclusion criteria..."
+            />
+          </div>
+
+          {/* Error Message */}
+          {formError && (
+            <div style={{ background: "rgba(239,68,68,0.08)", color: C.red, padding: 12, borderRadius: 8, marginBottom: 16, fontSize: "0.85rem" }}>
+              {formError}
+            </div>
+          )}
+
+          {/* Submit Button */}
+          <button className="grad-btn" onClick={handleSubmit} style={{ width: "100%", borderRadius: 10, padding: 13, fontWeight: 700, fontSize: "0.88rem" }}>
+            Create Client Portfolio
+          </button>
+
+          {/* Cancel Link */}
+          <div style={{ textAlign: "center", marginTop: 14 }}>
+            <span onClick={() => setView("list")} style={{ fontSize: "0.82rem", color: C.soft, cursor: "pointer" }}>Cancel and go back</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
 }
 
 function StressTesting() {
@@ -753,9 +1451,7 @@ function TopNav({ onUserSwitch, pageLabel, user }) {
   );
 }
 
-function Sidebar({ currentPage, setPage, user, portfolio }) {
-  const totalVal = portfolio?.total_value ? `₹${(portfolio.total_value / 10000000).toFixed(1)}Cr` : "₹482Cr";
-  const change = portfolio?.daily_pnl_pct ? `(+${portfolio.daily_pnl_pct}%)` : "(+2.8%)";
+function Sidebar({ currentPage, setPage, user }) {
 
   return (
     <div style={{ width: 240, background: C.surface, borderRight: `1px solid ${C.border}`, display: "flex", flexDirection: "column", height: "100vh", position: "fixed", left: 0, top: 0 }}>
@@ -765,11 +1461,7 @@ function Sidebar({ currentPage, setPage, user, portfolio }) {
         </div>
         <div style={{ fontSize: "0.6rem", color: C.soft, fontWeight: 800, marginTop: 4, letterSpacing: "0.1em" }}>PORTFOLIO MANAGER</div>
       </div>
-      <div style={{ padding: "0 20px 20px", borderBottom: `1px solid ${C.border}` }}>
-        <div style={{ fontSize: "0.65rem", color: C.soft, fontWeight: 800, marginBottom: 4 }}>TOTAL AUM</div>
-        <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 700, color: C.text }}>{totalVal}</div>
-        <div style={{ fontSize: "0.75rem", color: C.teal, fontWeight: 700, marginTop: 2 }}>{change}</div>
-      </div>
+
       <div style={{ flex: 1, padding: "0 12px", overflowY: "auto" }} className="no-scrollbar">
         {nav.map(n => (
           <button key={n.id} onClick={() => setPage(n.id)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderRadius: 12, border: "none", background: currentPage === n.id ? "rgba(0,191,165,0.08)" : "transparent", color: currentPage === n.id ? C.teal : "#4A5568", cursor: "pointer", marginBottom: 4, transition: "0.2s" }}>
@@ -812,12 +1504,9 @@ export default function PMApp({ onUserSwitch }) {
   const renderContent = () => {
     switch (page) {
       case "pm-dashboard": return <CommandCenter user={user} portfolio={portfolio} />;
-      case "pm-risk": return <RiskEngine portfolio={portfolio} />;
+      case "pm-manage": return <ManagePortfolios />;
       case "pm-optimizer": return <Optimization portfolio={portfolio} />;
       case "pm-funds": return <FundUniverse />;
-      case "pm-stress": return <StressTesting portfolio={portfolio} />;
-      case "pm-attribution": return <Attribution portfolio={portfolio} />;
-      case "pm-compliance": return <Compliance />;
       case "pm-research": return <AIResearchPage />;
       case "pm-marketintel": return <MarketIntel />;
       default: return <div style={{ padding: 40, color: C.soft, display: "flex", flexDirection: "column", alignItems: "center", gap: 16, mt: 40 }}>
