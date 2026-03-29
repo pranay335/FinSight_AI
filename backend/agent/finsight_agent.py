@@ -115,7 +115,7 @@ CONTEXT-FIRST RESPONSE POLICY:
 
 # ─── Agent Builder ─────────────────────────────────────────────────────────────
 
-def build_agent(role: str, vectorstore, mode: str = "hybrid", selected_api: str | None = None) -> AgentExecutor:
+def build_agent(role: str, vectorstore, mode: str = "hybrid", selected_api: str | None = None, api_key: str = None) -> AgentExecutor:
     """
         Build the FinSight AI LangChain agent for a given role.
         Modes:
@@ -125,13 +125,16 @@ def build_agent(role: str, vectorstore, mode: str = "hybrid", selected_api: str 
         selected_api (optional): when provided in live_data mode, allow only this one external API tool.
     """
 
-    if not config.GROQ_API_KEY:
-        console.print("[red]❌ GROQ_API_KEY is not set. Please add it to your .env file.[/red]")
+    if not api_key:
+        api_key = config.GROQ_API_KEYS[0] if hasattr(config, "GROQ_API_KEYS") and config.GROQ_API_KEYS else None
+
+    if not api_key:
+        console.print("[red]❌ GROQ_API_KEYS is not set. Please add it to your config.[/red]")
         sys.exit(1)
 
     # ── LLM ──────────────────────────────────────────────────────────────────
     llm = ChatGroq(
-        api_key=config.GROQ_API_KEY,
+        api_key=api_key,
         model=config.GROQ_MODEL,
         temperature=0.1,       # Low temperature for factual, compliance-first answers
         max_tokens=4096,

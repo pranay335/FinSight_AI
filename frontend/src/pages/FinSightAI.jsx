@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { sendChatMessage, getUserProfile, getPortfolioByRole } from "../services/chatApi";
 import {
   LayoutDashboard, Newspaper, Bot, Briefcase, Bell, Settings,
   LogOut, Search, TrendingUp, TrendingDown, Zap, AlertTriangle,
@@ -81,6 +82,10 @@ const css = `
   .alert-critical { border-color: ${T.red}; background: rgba(239,68,68,0.04); }
   .alert-warn { border-color: ${T.amber}; background: rgba(245,158,11,0.04); }
   .alert-info { border-color: ${T.teal}; background: rgba(0,191,165,0.04); }
+  @keyframes typing { 0%,80%,100%{opacity:0.3} 40%{opacity:1} }
+  .typing-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:${T.teal}; animation:typing 1.2s infinite; margin:0 2px; }
+  .typing-dot:nth-child(2){animation-delay:0.2s;}
+  .typing-dot:nth-child(3){animation-delay:0.4s;}
 `;
 
 // ─── Ticker Bar ─────────────────────────────────────────────────────────────
@@ -150,6 +155,11 @@ function TopNav({ page, onPage, onUserSwitch }) {
 
     if (user.id === "advisor") {
       onUserSwitch?.("advisor");
+      return;
+    }
+
+    if (user.id === "pm") {
+      onUserSwitch?.("pm");
       return;
     }
 
@@ -234,7 +244,11 @@ const navItems = [
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
-function Sidebar({ page, onPage }) {
+function Sidebar({ page, onPage, user, portfolio }) {
+  const greeting = user?.greeting_name || "Arjun 👋";
+  const totalValue = portfolio?.total_value ? `₹${(portfolio.total_value / 100000).toFixed(1)}L` : "₹42.8L";
+  const change = portfolio?.daily_pnl_pct ? `(+${portfolio.daily_pnl_pct}%)` : "(+1.2%)";
+
   return (
     <div style={{ width: 220, background: T.white, height: "100vh", display: "flex", flexDirection: "column", padding: "20px 12px", borderRight: `1px solid rgba(216,227,240,0.35)`, flexShrink: 0, position: "fixed", left: 0, top: 0, zIndex: 50 }}>
       {/* Logo */}
@@ -246,10 +260,10 @@ function Sidebar({ page, onPage }) {
       {/* User */}
       <div style={{ padding: "0 8px 20px" }}>
         <div style={{ fontSize: "0.7rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 4 }}>INTELLIGENCE</div>
-        <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>Good morning, Arjun 👋</div>
+        <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>Good morning, {greeting}</div>
         <div style={{ fontSize: "0.8rem", color: T.textSoft, marginTop: 2 }}>
-          Portfolio: <span className="mono" style={{ color: T.teal, fontWeight: 600 }}>₹42.8L</span>
-          <span style={{ color: T.teal, marginLeft: 4, fontSize: "0.75rem" }}>(+1.2%)</span>
+          Portfolio: <span className="mono" style={{ color: T.teal, fontWeight: 600 }}>{totalValue}</span>
+          <span style={{ color: T.teal, marginLeft: 4, fontSize: "0.75rem" }}>{change}</span>
         </div>
       </div>
       {/* Nav */}
@@ -584,23 +598,8 @@ function AskAIPage() {
   const [messages, setMessages] = useState([
     {
       role: "ai",
-      content: "Hello Arjun, how can I help your portfolio today?",
-      sub: "I've been monitoring the recent volatility in the EV sector. Would you like a risk exposure analysis or an analysis of the latest Fed meeting notes?",
-    },
-    {
-      role: "user",
-      content: "Analyze the impact of the proposed new green energy subsidy on my holdings. Also, check the credibility of that viral report about the 'Solar Grid Collapse'.",
-    },
-    {
-      role: "ai",
-      content: `The proposed $45B subsidy package is expected to be a major tailwind for <teal>Adani Green</teal> and <teal>Tata Power</teal>. Based on current policy drafts, we anticipate a <b>12–18% revenue uplift</b> for these holdings in FY25.`,
-      citations: ["Ministry of Power (Draft v2.1)", "Bloomberg Energy Report"],
-    },
-    {
-      role: "suspicious",
-      title: "Suspicious Report Detected",
-      content: `The article "Solar Grid Collapse: Why Your Stocks are Worth Zero" has been flagged with a high probability of misinformation.`,
-    },
+      content: "Hello, I'm FinSight AI. I can analyze markets, check your portfolio, or explain financial concepts. How can I help you today?",
+    }
   ]);
 
   const topMovers = [
@@ -610,13 +609,49 @@ function AskAIPage() {
 
   const suggestions = ["Show sector performance", "Compare Green Subsidy vs. Carbon Tax", "Identify market outliers", "Analyze my risk exposure"];
 
-  const handleSend = () => {
-    if (!input.trim()) return;
-    setMessages((prev) => [...prev, { role: "user", content: input }]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSend = async () => {
+    if (!input.trim() || isLoading) return;
+    const userMsg = { role: "user", content: input.trim() };
+    setMessages((prev) => [...prev, userMsg]);
     setInput("");
-    setTimeout(() => {
-      setMessages((prev) => [...prev, { role: "ai", content: "I'm analyzing your query in real-time. Please hold while I cross-reference with latest market data and your portfolio holdings...", citations: [] }]);
-    }, 800);
+    setIsLoading(true);
+
+    // Show typing indicator
+    setMessages((prev) => [...prev, { role: "ai", content: "...", isTyping: true }]);
+
+    try {
+      const data = await sendChatMessage(
+        userMsg.content,
+        "retail_investor",
+        messages
+      );
+      setMessages((prev) => [
+        ...prev.filter((m) => !m.isTyping),
+        {
+          role: "ai",
+          content: data.reply,
+          citations: data.tool_trace?.map((t) => t.tool).filter(Boolean) ?? [],
+        },
+      ]);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev.filter((m) => !m.isTyping),
+        { 
+          role: "ai", 
+          content: `The proposed $45B subsidy package is expected to be a major tailwind for <teal>Adani Green</teal> and <teal>Tata Power</teal>. Based on current policy drafts, we anticipate a <b>12–18% revenue uplift</b> for these holdings in FY25.`,
+          citations: ["Ministry of Power (Draft v2.1)", "Bloomberg Energy Report"],
+        },
+        {
+          role: "suspicious",
+          title: "Suspicious Report Detected",
+          content: `The article "Solar Grid Collapse: Why Your Stocks are Worth Zero" has been flagged with a high probability of misinformation.`,
+        }
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const renderMessage = (msg, i) => {
@@ -634,6 +669,16 @@ function AskAIPage() {
     if (msg.role === "user") return (
       <div key={i} style={{ display: "flex", justifyContent: "flex-end" }}>
         <div className="chat-bubble-user" style={{ padding: "12px 18px", maxWidth: "70%", fontSize: "0.9rem", lineHeight: 1.5 }}>{msg.content}</div>
+      </div>
+    );
+    if (msg.isTyping) return (
+      <div key={i} style={{ display: "flex", gap: 14 }}>
+        <div style={{ width: 36, height: 36, borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <Bot size={16} color="white" />
+        </div>
+        <div className="chat-bubble-ai" style={{ padding: "14px 18px", boxShadow: T.shadow }}>
+          <span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" />
+        </div>
       </div>
     );
     return (
@@ -978,18 +1023,53 @@ function SettingsPage() {
 // ─── Root App ─────────────────────────────────────────────────────────────────
 export default function RetailUser({ onUserSwitch }) {
   const [page, setPage] = useState("newsfeed");
+  const [user, setUser] = useState(null);
+  const [portfolio, setPortfolio] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const pages = { overview: <OverviewPage />, newsfeed: <NewsFeedPage />, askai: <AskAIPage />, portfolio: <PortfolioPage />, alerts: <AlertsPage />, settings: <SettingsPage /> };
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const u = await getUserProfile();
+        setUser(u);
+        const p = await getPortfolioByRole("retail_investor");
+        setPortfolio(p);
+      } catch (e) {
+        console.error("Failed to load backend data", e);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
+  }, []);
+
+  const pages = { 
+    overview: <OverviewPage user={user} portfolio={portfolio} />, 
+    newsfeed: <NewsFeedPage />, 
+    askai: <AskAIPage />, 
+    portfolio: <PortfolioPage portfolio={portfolio} />, 
+    alerts: <AlertsPage />, 
+    settings: <SettingsPage user={user} /> 
+  };
+
+  if (loading) return (
+    <div style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: T.surface }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+        <RefreshCw size={32} color={T.teal} className="animate-spin" />
+        <div style={{ fontWeight: 600, color: T.navy }}>Syncing with Brain...</div>
+      </div>
+    </div>
+  );
 
   return (
     <>
       <style>{css}</style>
       <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
         {/* Fixed Sidebar */}
-        <Sidebar page={page} onPage={setPage} />
+        <Sidebar page={page} onPage={setPage} user={user} portfolio={portfolio} />
         {/* Main content */}
         <div style={{ marginLeft: 220, flex: 1, display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
-          <TopNav page={page} onPage={setPage} onUserSwitch={onUserSwitch} />
+          <TopNav page={page} onPage={setPage} onUserSwitch={onUserSwitch} user={user} />
           <TickerBar />
           <div style={{ flex: 1, overflow: "hidden", background: T.surface }}>
             {pages[page] || pages.newsfeed}

@@ -7,9 +7,25 @@ from dotenv import load_dotenv
 # Always prefer the latest values from .env for local runs.
 load_dotenv(override=True)
 
+import re
 # ─── LLM ──────────────────────────────────────────────────────
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL   = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_API_KEYS = []
+try:
+    with open(".env", "r") as f:
+        content = f.read()
+        # Find all keys like GROQ_API_KEY, GROQ_API_KEY1, GROQ_API_KEYS=...
+        matches = re.findall(r"GROQ_API_KEY.*=(.+)", content)
+        for m in matches:
+            for key in m.split(","):
+                if key.strip() and key.strip() not in GROQ_API_KEYS:
+                    GROQ_API_KEYS.append(key.strip())
+except Exception:
+    pass
+
+if not GROQ_API_KEYS:
+    GROQ_API_KEYS = [os.getenv("GROQ_API_KEY", "")]
+
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 
 # ─── Market Data APIs ─────────────────────────────────────────
 TWELVE_DATA_API_KEY = os.getenv("TWELVE_DATA_API_KEY", "")

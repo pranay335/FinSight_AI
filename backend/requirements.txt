@@ -3,3 +3,14 @@ uvicorn
 sqlalchemy
 pydantic
 python-dotenv
+motor
+beanie
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+langchain-groq
+langchain
+langchain-community
+numexpr
+pandas
+yfinance

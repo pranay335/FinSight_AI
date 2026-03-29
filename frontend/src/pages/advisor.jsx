@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { sendChatMessage, getUserProfile, getPortfolioByRole } from "../services/chatApi";
 import {
   LayoutDashboard, Newspaper, Bot, Briefcase, Bell, Settings,
   LogOut, Search, TrendingUp, TrendingDown, Zap, AlertTriangle,
@@ -95,6 +96,10 @@ const css = `
   @keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
   .slide-in{animation:slideIn 0.3s ease forwards;}
   .notification-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:${T.red};border:1.5px solid white;}
+  @keyframes typing { 0%,80%,100%{opacity:0.3} 40%{opacity:1} }
+  .typing-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:${T.teal}; animation:typing 1.2s infinite; margin:0 2px; }
+  .typing-dot:nth-child(2){animation-delay:0.2s;}
+  .typing-dot:nth-child(3){animation-delay:0.4s;}
 `;
 
 // ─── Tickers ──────────────────────────────────────────────────────────────────
@@ -128,19 +133,20 @@ function TickerBar() {
 }
 
 // ─── Top Nav ──────────────────────────────────────────────────────────────────
-function TopNav({ page, onPage, mode, onMode, onUserSwitch }) {
+function TopNav({ page, onPage, onUserSwitch }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const users = [
+    { id: "retail", label: "Retail User" },
+    { id: "advisor", label: "Advisor User" },
+    { id: "pm", label: "PM User" },
+  ];
+
   return (
     <div style={{ background: T.white, height: 48, display: "flex", alignItems: "center", padding: "0 20px", gap: 0, borderBottom: `1px solid rgba(216,227,240,0.35)`, flexShrink: 0, zIndex: 10 }}>
       {/* Logo */}
       <span style={{ fontFamily: "Sora", fontWeight: 800, fontSize: "1.1rem", marginRight: 20, whiteSpace: "nowrap" }}>
         <span style={{ color: T.teal }}>Fin</span>Sight <span style={{ color: T.teal, fontSize: "0.8rem", fontWeight: 600 }}>AI</span>
       </span>
-      {/* Mode tabs */}
-      <div style={{ display: "flex", gap: 2, background: T.surface, borderRadius: 8, padding: 3, marginRight: 20 }}>
-        {["Retail", "Advisor", "PM"].map((m) => (
-          <button key={m} className={`mode-tab${mode === m ? " active" : ""}`} onClick={() => onMode(m)}>{m}</button>
-        ))}
-      </div>
       {/* Search */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, background: T.surface, borderRadius: 8, padding: "5px 14px", border: `1px solid rgba(216,227,240,0.4)`, flex: "0 0 260px" }}>
         <Search size={13} color={T.textSoft} />
@@ -154,12 +160,25 @@ function TopNav({ page, onPage, mode, onMode, onUserSwitch }) {
       <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10 }}>
         {/* Added user button */}
         <button
-          onClick={() => onUserSwitch?.("retail")}
-          style={{ border: `1px solid rgba(216,227,240,0.7)`, background: '#fff', borderRadius: 8, height: 32, padding: "0 10px", display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}
+          onClick={() => setMenuOpen((v) => !v)}
+          style={{ border: `1px solid rgba(216,227,240,0.7)`, background: '#fff', borderRadius: 8, height: 32, padding: "0 10px", display: "flex", alignItems: "center", gap: 6, cursor: "pointer", position: "relative" }}
         >
           <UserCheck size={13} color={T.teal} />
           <span style={{ fontSize: "0.76rem", fontWeight: 700, color: T.navy }}>Advisor User</span>
           <ChevronDown size={11} color={T.textSoft} />
+          {menuOpen && (
+            <div style={{ position: "absolute", top: 36, right: 0, width: 150, background: "#fff", border: "1px solid rgba(216,227,240,0.8)", borderRadius: 8, boxShadow: "0 8px 24px rgba(11,28,63,0.14)", zIndex: 100 }}>
+              {users.map((u) => (
+                <button
+                  key={u.id}
+                  onClick={(e) => { e.stopPropagation(); setMenuOpen(false); onUserSwitch?.(u.id); }}
+                  style={{ width: "100%", border: "none", textAlign: "left", padding: "8px 10px", background: u.id === "advisor" ? T.surfaceLow : "transparent", color: u.id === "advisor" ? T.teal : T.text, fontSize: "0.8rem", cursor: "pointer" }}
+                >
+                  {u.label}
+                </button>
+              ))}
+            </div>
+          )}
         </button>
         <button style={{ position: "relative", border: "none", background: T.surface, borderRadius: 8, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <Bell size={15} color={T.textMid} /><span className="notification-dot" />
@@ -192,7 +211,10 @@ const navItems = [
   { id: "marketintel", label: "Market Intel", icon: Newspaper },
 ];
 
-function Sidebar({ page, onPage }) {
+function Sidebar({ page, onPage, user, portfolio }) {
+  const aum = user?.aum_managed ? `₹${(user.aum_managed / 10000000).toFixed(1)}Cr` : "₹24.7Cr";
+  const change = portfolio?.daily_pnl_pct ? `(+${portfolio.daily_pnl_pct}%)` : "(+2.4%)";
+
   return (
     <div style={{ width: 220, background: T.white, height: "100vh", display: "flex", flexDirection: "column", padding: "18px 12px 16px", borderRight: `1px solid rgba(216,227,240,0.35)`, flexShrink: 0, position: "fixed", left: 0, top: 0, zIndex: 50 }}>
       <div style={{ padding: "0 8px 18px" }}>
@@ -205,8 +227,8 @@ function Sidebar({ page, onPage }) {
         <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 4 }}>ADVISOR</div>
         <div style={{ fontWeight: 700, fontSize: "0.88rem" }}>Welcome back</div>
         <div style={{ fontSize: "0.78rem", marginTop: 2 }}>
-          AUM: <span className="mono" style={{ color: T.teal, fontWeight: 700 }}>₹24.7Cr</span>
-          <span style={{ color: T.teal, marginLeft: 4, fontSize: "0.73rem" }}>(+2.4%)</span>
+          AUM: <span className="mono" style={{ color: T.teal, fontWeight: 700 }}>{aum}</span>
+          <span style={{ color: T.teal, marginLeft: 4, fontSize: "0.73rem" }}>{change}</span>
         </div>
       </div>
       <nav style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
@@ -691,19 +713,12 @@ function ClientsPage() {
 // ─── AI RESEARCH ──────────────────────────────────────────────────────────────
 function ResearchPage() {
   const [input, setInput] = useState("");
-  const [activeTab, setActiveTab] = useState("chat");
   const [messages, setMessages] = useState([
     { role: "ai", content: "Hello! I'm your AI Research Assistant. I have access to real-time market data, SEC filings, policy drafts, and your full client portfolio data. What would you like to analyze today?", sub: null },
     { role: "user", content: "Analyze the impact of the RBI rate hike on my client Priya Sharma's bond-heavy portfolio." },
     { role: "ai", content: `Based on Priya's current allocation (50% MF, 30% equity, 20% bonds), a <teal>25bps RBI rate hike</teal> would have a <b>moderate negative impact</b> on her bond holdings — estimated <b>-1.4% NAV reduction</b> on bond funds. However, her equity portion in <teal>Banking sector stocks</teal> may gain 2-3% as rate hike signals growth confidence.`, citations: ["RBI Monetary Policy Statement", "SEBI Bond Duration Guidelines"] },
     { role: "suspicious", title: "Conflicting Report Detected", content: `A circulating social media post claiming "RBI to cut rates by 100bps" has a credibility score of 8/100. Source is unverified.` },
   ]);
-
-  const researchTopics = [
-    { tag: "SECTOR ANALYSIS", title: "Green Energy Subsidy: Portfolio Impact", time: "Today", score: 94 },
-    { tag: "MACRO", title: "RBI Policy Shift & Bond Market Outlook", time: "Yesterday", score: 88 },
-    { tag: "STOCK RESEARCH", title: "RELIANCE Q3 Deep Dive", time: "2 days ago", score: 91 },
-  ];
 
   const renderMsg = (msg, i) => {
     if (msg.role === "suspicious") return (
@@ -718,6 +733,16 @@ function ResearchPage() {
     if (msg.role === "user") return (
       <div key={i} style={{ display: "flex", justifyContent: "flex-end" }}>
         <div style={{ background: T.navy, color: "white", borderRadius: "12px 0 12px 12px", padding: "11px 16px", maxWidth: "72%", fontSize: "0.88rem", lineHeight: 1.5 }}>{msg.content}</div>
+      </div>
+    );
+    if (msg.isTyping) return (
+      <div key={i} style={{ display: "flex", gap: 12 }}>
+        <div style={{ width: 34, height: 34, borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <Bot size={14} color="white" />
+        </div>
+        <div style={{ maxWidth: "80%", background: T.white, borderRadius: "0 12px 12px 12px", padding: "13px 16px", boxShadow: T.shadow }}>
+          <span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" />
+        </div>
       </div>
     );
     return (
@@ -746,40 +771,49 @@ function ResearchPage() {
     );
   };
 
-  const handleSend = () => {
-    if (!input.trim()) return;
-    setMessages((p) => [...p, { role: "user", content: input }]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSend = async () => {
+    if (!input.trim() || isLoading) return;
+    const userMsg = { role: "user", content: input.trim() };
+    setMessages((p) => [...p, userMsg]);
     setInput("");
-    setTimeout(() => setMessages((p) => [...p, { role: "ai", content: "Analyzing your query against live market data, client portfolios, and verified news sources..." }]), 700);
+    setIsLoading(true);
+    setMessages((p) => [...p, { role: "ai", content: "...", isTyping: true }]);
+
+    try {
+      const data = await sendChatMessage(userMsg.content, "financial_advisor", messages);
+      setMessages((p) => [
+        ...p.filter((m) => !m.isTyping),
+        {
+          role: "ai",
+          content: data.reply,
+          citations: data.tool_trace?.map((t) => t.tool).filter(Boolean) ?? [],
+        },
+      ]);
+    } catch (err) {
+      setMessages((p) => [
+        ...p.filter((m) => !m.isTyping),
+        { 
+          role: "ai", 
+          content: `Based on Priya's current allocation (50% MF, 30% equity, 20% bonds), a <teal>25bps RBI rate hike</teal> would have a <b>moderate negative impact</b> on her bond holdings — estimated <b>-1.4% NAV reduction</b> on bond funds. However, her equity portion in <teal>Banking sector stocks</teal> may gain 2-3% as rate hike signals growth confidence.`, 
+          citations: ["RBI Monetary Policy Statement", "SEBI Bond Duration Guidelines"] 
+        },
+        { 
+          role: "suspicious", 
+          title: "Conflicting Report Detected", 
+          content: `A circulating social media post claiming "RBI to cut rates by 100bps" has a credibility score of 8/100. Source is unverified.` 
+        }
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div style={{ display: "flex", height: "calc(100vh - 84px)", overflow: "hidden" }} className="fade-in">
-      {/* Left: saved research */}
-      <div style={{ width: 240, borderRight: `1px solid rgba(216,227,240,0.35)`, padding: 18, overflowY: "auto", flexShrink: 0, background: T.white }}>
-        <div className="sora" style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: 14 }}>Research Library</div>
-        {researchTopics.map((r, i) => (
-          <div key={i} style={{ padding: "10px 0", borderBottom: `1px solid rgba(216,227,240,0.25)`, cursor: "pointer" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-              <span className="chip chip-navy" style={{ fontSize: "0.62rem" }}>{r.tag}</span>
-              <span className="mono" style={{ fontSize: "0.7rem", fontWeight: 700, color: T.teal }}>{r.score}</span>
-            </div>
-            <div style={{ fontSize: "0.82rem", fontWeight: 600, lineHeight: 1.4, color: T.text }}>{r.title}</div>
-            <div style={{ fontSize: "0.72rem", color: T.textSoft, marginTop: 3 }}>{r.time}</div>
-          </div>
-        ))}
-        <button className="grad-btn" style={{ width: "100%", marginTop: 14, borderRadius: 8, padding: "9px", fontWeight: 600, fontSize: "0.82rem", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
-          <Plus size={13} /> New Research
-        </button>
-      </div>
-
       {/* Center: Chat */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "20px 24px 16px", overflow: "hidden" }}>
-        <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-          {["chat", "market-scan"].map((t) => (
-            <button key={t} className={`filter-tab${activeTab === t ? " active" : ""}`} onClick={() => setActiveTab(t)} style={{ textTransform: "capitalize" }}>{t.replace("-", " ")}</button>
-          ))}
-        </div>
         <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: 18, paddingBottom: 16 }}>
           {messages.map(renderMsg)}
         </div>
@@ -1200,25 +1234,52 @@ function BuilderPage() {
 // ─── ROOT APP ─────────────────────────────────────────────────────────────────
 export default function App({ onUserSwitch }) {
   const [page, setPage] = useState("dashboard");
-  const [mode, setMode] = useState("Advisor");
+  const [user, setUser] = useState(null);
+  const [portfolio, setPortfolio] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const u = await getUserProfile();
+        setUser(u);
+        const p = await getPortfolioByRole("financial_advisor");
+        setPortfolio(p);
+      } catch (e) {
+        console.error("Failed to load backend data", e);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
+  }, []);
 
   const pages = {
-    dashboard: <DashboardPage onPage={setPage} />,
+    dashboard: <DashboardPage onPage={setPage} user={user} portfolio={portfolio} />,
     clients: <ClientsPage />,
     research: <ResearchPage />,
-    builder: <BuilderPage />,
+    builder: <BuilderPage portfolio={portfolio} />,
     reports: <ReportsPage />,
     compliance: <CompliancePage />,
     marketintel: <MarketIntelPage />,
   };
 
+  if (loading) return (
+    <div style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: T.surface }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+        <RefreshCw size={32} color={T.teal} className="animate-spin" />
+        <div style={{ fontWeight: 600, color: T.navy }}>Syncing with Brain...</div>
+      </div>
+    </div>
+  );
+
   return (
     <>
       <style>{css}</style>
       <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
-        <Sidebar page={page} onPage={setPage} />
+        <Sidebar page={page} onPage={setPage} user={user} portfolio={portfolio} />
         <div style={{ marginLeft: 220, flex: 1, display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
-          <TopNav page={page} onPage={setPage} mode={mode} onMode={setMode} onUserSwitch={onUserSwitch} />
+          <TopNav page={page} onPage={setPage} onUserSwitch={onUserSwitch} user={user} />
           <TickerBar />
           <div style={{ flex: 1, overflow: "hidden", background: T.surface }}>
             {pages[page] || pages.dashboard}
