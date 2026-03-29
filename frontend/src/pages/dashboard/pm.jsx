@@ -4,7 +4,7 @@ import {
   Search, Bell, Settings, UserCheck, ChevronDown, TrendingUp, TrendingDown, Zap, AlertTriangle,
   ArrowUpRight, ArrowDownRight, Share2, Filter, PieChart, Activity, Info, LogOut
 } from "lucide-react";
-import { sendChatMessage, getUserProfile, getPortfolioByRole } from "../services/chatApi";
+import { sendChatMessage, getUserProfile, getPortfolioByRole } from "../../services/chatApi";
 
 const C = {
   bg: "#F4F7FB",
@@ -87,7 +87,7 @@ function TickerBar() {
 
 function StatCard({ label, value, sub, up, border = true }) {
   return (
-    <div className="card-hover" style={{ 
+    <div className="card-hover" style={{
       background: C.white, padding: 16, borderRadius: 12, border: border ? `1px solid ${C.border}` : "none",
       borderLeft: border ? `4px solid ${up === false ? C.red : C.teal}` : "none",
       boxShadow: C.shadow, transition: "all 0.3s ease"
@@ -243,13 +243,13 @@ function CommandCenter() {
                 </div>
               ))}
               <div style={{ marginTop: 12, borderTop: `1px solid ${C.border}`, paddingTop: 16 }}>
-                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
                   <div className="typing-dot" style={{ width: 4, height: 4 }} />
                   <span style={{ fontSize: "0.6rem", fontWeight: 800, color: C.soft, textTransform: "uppercase" }}>AI Thinking...</span>
-                 </div>
-                 <div style={{ background: C.panel, padding: 12, borderRadius: 12, fontStyle: "italic", fontSize: "0.7rem", color: C.text, lineHeight: 1.5 }}>
-                   "Based on current macro-trends, your portfolio is well-positioned for the upcoming earnings season. Keep a stop-loss at 2,850 on Reliance."
-                 </div>
+                </div>
+                <div style={{ background: C.panel, padding: 12, borderRadius: 12, fontStyle: "italic", fontSize: "0.7rem", color: C.text, lineHeight: 1.5 }}>
+                  "Based on current macro-trends, your portfolio is well-positioned for the upcoming earnings season. Keep a stop-loss at 2,850 on Reliance."
+                </div>
               </div>
             </div>
           </div>
@@ -280,8 +280,8 @@ function Optimization() {
                   <span className="mono" style={{ fontSize: "0.8rem", fontWeight: 700, color: C.teal }}>{s.v}</span>
                 </div>
                 <div style={{ height: 6, background: C.panel, borderRadius: 3, position: "relative" }}>
-                   <div style={{ height: "100%", width: `${s.pct}%`, background: C.teal, borderRadius: 3 }} />
-                   <div style={{ position: "absolute", top: "50%", left: `${s.pct}%`, width: 14, height: 14, background: "white", border: `3px solid ${C.teal}`, borderRadius: "50%", transform: "translate(-50%, -50%)", cursor: "pointer", boxShadow: C.shadow }} />
+                  <div style={{ height: "100%", width: `${s.pct}%`, background: C.teal, borderRadius: 3 }} />
+                  <div style={{ position: "absolute", top: "50%", left: `${s.pct}%`, width: 14, height: 14, background: "white", border: `3px solid ${C.teal}`, borderRadius: "50%", transform: "translate(-50%, -50%)", cursor: "pointer", boxShadow: C.shadow }} />
                 </div>
               </div>
             ))}
@@ -427,24 +427,24 @@ function Compliance() {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 24 }}>
         <div style={{ background: "white", p: 24, borderRadius: 16, border: `1px solid ${C.border}`, display: "flex", flexDir: "column", alignItems: "center" }}>
-           <div style={{ position: "relative", width: 140, height: 140, mb: 20 }}>
-             <svg viewBox="0 0 36 36" style={{ width: "100%", height: "100%", transform: "rotate(-90deg)" }}>
-               <circle cx="18" cy="18" r="16" fill="none" stroke="#E2E8F0" strokeWidth="4" />
-               <circle cx="18" cy="18" r="16" fill="none" stroke={C.teal} strokeWidth="4" strokeDasharray="94 100" />
-             </svg>
-             <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }} className="mono">
-               <span style={{ fontSize: "1.5rem", fontWeight: 800 }}>94</span>
-             </div>
-           </div>
-           <div style={{ textAlign: "center" }}>
-             <div style={{ fontWeight: 700 }}>SEBI Regulatory Score</div>
-             <div style={{ fontSize: "0.7rem", color: C.soft, mt: 4 }}>PMS Regulations 2020 Update</div>
-           </div>
-           <div style={{ mt: 24, width: "100%", pt: 16, borderTop: `1px solid ${C.border}` }}>
-              <div style={{ fontSize: "0.65rem", fontWeight: 800, color: C.soft, mb: 10 }}>DEADLINES</div>
-              <div style={{ display: "flex", justifyContent: "space-between", mb: 8, fontSize: "0.75rem" }}><span>Monthly Report</span> <span style={{ color: C.red, fontWeight: 700 }}>2 Days</span></div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem" }}><span>Quarterly Filing</span> <span style={{ color: C.soft }}>17 Days</span></div>
-           </div>
+          <div style={{ position: "relative", width: 140, height: 140, mb: 20 }}>
+            <svg viewBox="0 0 36 36" style={{ width: "100%", height: "100%", transform: "rotate(-90deg)" }}>
+              <circle cx="18" cy="18" r="16" fill="none" stroke="#E2E8F0" strokeWidth="4" />
+              <circle cx="18" cy="18" r="16" fill="none" stroke={C.teal} strokeWidth="4" strokeDasharray="94 100" />
+            </svg>
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }} className="mono">
+              <span style={{ fontSize: "1.5rem", fontWeight: 800 }}>94</span>
+            </div>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ fontWeight: 700 }}>SEBI Regulatory Score</div>
+            <div style={{ fontSize: "0.7rem", color: C.soft, mt: 4 }}>PMS Regulations 2020 Update</div>
+          </div>
+          <div style={{ mt: 24, width: "100%", pt: 16, borderTop: `1px solid ${C.border}` }}>
+            <div style={{ fontSize: "0.65rem", fontWeight: 800, color: C.soft, mb: 10 }}>DEADLINES</div>
+            <div style={{ display: "flex", justifyContent: "space-between", mb: 8, fontSize: "0.75rem" }}><span>Monthly Report</span> <span style={{ color: C.red, fontWeight: 700 }}>2 Days</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem" }}><span>Quarterly Filing</span> <span style={{ color: C.soft }}>17 Days</span></div>
+          </div>
         </div>
         <div style={{ background: "white", borderRadius: 16, border: `1px solid ${C.border}`, overflow: "hidden" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -587,11 +587,11 @@ function AIResearchPage() {
       <div style={{ p: 20, background: C.panel, overflow: "auto" }}>
         <h4 className="sora" style={{ fontSize: "0.8rem", fontWeight: 800, marginBottom: 16 }}>LIVE INTELLIGENCE</h4>
         <div style={{ background: "white", p: 14, borderRadius: 12, boxShadow: C.shadow, mb: 16 }}>
-           <div style={{ display: "flex", justifyContent: "space-between", mb: 10 }}>
-             <span style={{ fontSize: "0.65rem", fontWeight: 800, color: C.soft }}>SENTIMENT</span>
-             <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 700, color: C.teal }}>78/100</span>
-           </div>
-           <div style={{ height: 4, background: "#E2E8F0", borderRadius: 2 }}><div style={{ width: "78%", height: "100%", background: C.teal, borderRadius: 2 }} /></div>
+          <div style={{ display: "flex", justifyContent: "space-between", mb: 10 }}>
+            <span style={{ fontSize: "0.65rem", fontWeight: 800, color: C.soft }}>SENTIMENT</span>
+            <span className="mono" style={{ fontSize: "0.75rem", fontWeight: 700, color: C.teal }}>78/100</span>
+          </div>
+          <div style={{ height: 4, background: "#E2E8F0", borderRadius: 2 }}><div style={{ width: "78%", height: "100%", background: C.teal, borderRadius: 2 }} /></div>
         </div>
         <div style={{ fontSize: "0.7rem", fontWeight: 800, color: C.soft, mb: 10, mt: 24 }}>MOVERS</div>
         {tickers.slice(0, 3).map(t => (
@@ -621,18 +621,18 @@ function MarketIntel() {
           { color: C.red, label: "SUSPICIOUS ACTIVITY", news: [{ t: "Deepfake CEO Video", s: "Manipulated video circulating on X.", sc: 12 }] },
         ].map(col => (
           <div key={col.label}>
-             <div style={{ borderBottom: `2px solid ${col.color}`, pb: 8, mb: 16, fontSize: "0.7rem", fontWeight: 800, color: col.color }}>{col.label}</div>
-             {col.news.map((n, i) => (
-               <div key={i} style={{ background: "white", padding: 16, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: C.shadow, mb: 16 }}>
-                 <div style={{ display: "flex", justifyContent: "space-between", mb: 8 }}>
-                    <span style={{ fontSize: "0.6rem", background: "rgba(0,0,0,0.05)", padding: "2px 6px", borderRadius: 4 }}>SCORE: {n.sc}</span>
-                    <Share2 size={12} color={C.soft} />
-                 </div>
-                 <div style={{ fontSize: "0.85rem", fontWeight: 700, mb: 6 }}>{n.t}</div>
-                 <div style={{ fontSize: "0.75rem", color: C.soft, lineHeight: 1.4 }}>{n.s}</div>
-                 <div style={{ mt: 16, display: "flex", justifyContent: "flex-end" }}><button style={{ border: "none", background: "none", color: C.teal, fontSize: "0.7rem", fontWeight: 700 }}>Analyze →</button></div>
-               </div>
-             ))}
+            <div style={{ borderBottom: `2px solid ${col.color}`, pb: 8, mb: 16, fontSize: "0.7rem", fontWeight: 800, color: col.color }}>{col.label}</div>
+            {col.news.map((n, i) => (
+              <div key={i} style={{ background: "white", padding: 16, borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: C.shadow, mb: 16 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", mb: 8 }}>
+                  <span style={{ fontSize: "0.6rem", background: "rgba(0,0,0,0.05)", padding: "2px 6px", borderRadius: 4 }}>SCORE: {n.sc}</span>
+                  <Share2 size={12} color={C.soft} />
+                </div>
+                <div style={{ fontSize: "0.85rem", fontWeight: 700, mb: 6 }}>{n.t}</div>
+                <div style={{ fontSize: "0.75rem", color: C.soft, lineHeight: 1.4 }}>{n.s}</div>
+                <div style={{ mt: 16, display: "flex", justifyContent: "flex-end" }}><button style={{ border: "none", background: "none", color: C.teal, fontSize: "0.7rem", fontWeight: 700 }}>Analyze →</button></div>
+              </div>
+            ))}
           </div>
         ))}
       </div>
@@ -730,7 +730,7 @@ export default function PMApp({ onUserSwitch }) {
   }, []);
 
   const renderContent = () => {
-    switch(page) {
+    switch (page) {
       case "pm-dashboard": return <CommandCenter user={user} portfolio={portfolio} />;
       case "pm-risk": return <RiskEngine portfolio={portfolio} />;
       case "pm-optimizer": return <Optimization portfolio={portfolio} />;

@@ -1,17 +1,19 @@
 from motor.motor_asyncio import AsyncIOMotorClient
 from beanie import init_beanie
 import os
-from ..models.db_models import User, Portfolio, ChatSession, Alert, NewsSignal, AdvisorClient, ComplianceRecord
+from ..models.db_models import User, Portfolio, ChatSession, Alert, NewsSignal, AdvisorClient, ComplianceRecord, FundUniverse, StressScenario, AppSettings
 
 async def init_db():
     mongodb_uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
     db_name = os.getenv("DB_NAME", "finsight_db")
-    
+
     client = AsyncIOMotorClient(mongodb_uri)
-    
-    # Initialize Beanie with the client/database and all models
+    db = client[db_name]
+
+    # Beanie 2.x: pass the motor Database object directly (not the client)
+    # The database kwarg should be the AsyncIOMotorDatabase, which is client[db_name]
     await init_beanie(
-        database=client[db_name],
+        database=db,
         document_models=[
             User,
             Portfolio,
@@ -19,7 +21,10 @@ async def init_db():
             Alert,
             NewsSignal,
             AdvisorClient,
-            ComplianceRecord
-        ]
+            ComplianceRecord,
+            FundUniverse,
+            StressScenario,
+            AppSettings
+        ],
     )
-    print(f"Connected to MongoDB: {db_name}")
+    print(f"✅ Connected to MongoDB: {db_name}")

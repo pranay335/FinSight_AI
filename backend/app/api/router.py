@@ -1,3 +1,4 @@
+from fastapi import APIRouter
 from app.api.endpoints import chat, portfolio, user
 
 api_router = APIRouter()

@@ -1,0 +1,99 @@
+{
+  "metadata": {
+    "name": "FinSight AI Regulatory Knowledge Base",
+    "version": "1.0",
+    "description": "Official RBI and SEBI regulatory chunks pre-loaded for compliance grounding",
+    "created": "2026-03-28",
+    "total_chunks": 8
+  },
+  "chunks": [
+    {
+      "chunk_id": "rag_001",
+      "title": "SEBI Investment Advisers Regulations 2013",
+      "source": "SEBI",
+      "source_url": "https://www.sebi.gov.in/legal/regulations/nov-2020/securities-and-exchange-board-of-india-investment-advisers-regulations-2013_48199.html",
+      "category": "SEBI_REGULATION",
+      "trust_score": 95,
+      "date": "2013-01-21",
+      "content": "SEBI Investment Advisers Regulations 2013 (IA Regulations) govern all entities providing investment advice in India. Key provisions: (1) Registration Requirement — No person shall act as an investment adviser unless they hold a valid certificate of registration granted by SEBI. Individual advisers must have NISM-Series-X-A certification. (2) Suitability — An investment adviser must ensure that all investment advice is appropriate to the risk profile of the client, documented via a risk profiling questionnaire. (3) Fiduciary Duty — Investment advisers act in a fiduciary capacity and must always act in the best interest of the client. (4) Fees — Advisers can only charge advisory fees on an AUM-based or fixed-fee model; they cannot charge both. (5) Conflict of Interest — Advisers must disclose all conflicts of interest to clients in writing. (6) Record Keeping — Advisers must maintain client records for a minimum of 5 years. Violation of IA Regulations can lead to suspension or cancellation of registration and monetary penalties under Section 15HB of SEBI Act.",
+      "keywords": ["investment adviser", "SEBI registration", "fiduciary", "suitability", "risk profiling", "NISM", "fees", "conflict of interest"]
+    },
+    {
+      "chunk_id": "rag_002",
+      "title": "RBI Monetary Policy Framework and Repo Rate Guidelines",
+      "source": "RBI",
+      "source_url": "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=16832",
+      "category": "RBI_MONETARY_POLICY",
+      "trust_score": 97,
+      "date": "2023-04-06",
+      "content": "The Reserve Bank of India (RBI) operates under the Monetary Policy Framework Agreement signed with the Government of India in 2015, targeting CPI inflation at 4% (+/- 2%). The Monetary Policy Committee (MPC) meets bi-monthly to set the policy repo rate — the rate at which RBI lends short-term money to commercial banks. Key rates as of 2024: Repo Rate: 6.50%, Standing Deposit Facility (SDF): 6.25%, Marginal Standing Facility (MSF): 6.75%, Bank Rate: 6.75%, Cash Reserve Ratio (CRR): 4.00%, Statutory Liquidity Ratio (SLR): 18.00%. Impact on investments: Rising repo rates increase cost of borrowing, dampen equity valuations (especially high-PE growth stocks), increase yields on government bonds, and make fixed deposits more attractive. Falling rates boost equity markets and reduce bond yields. Investors must track MPC decisions as they directly affect portfolio returns, particularly in rate-sensitive sectors like banking, real estate, and infrastructure.",
+      "keywords": ["repo rate", "monetary policy", "MPC", "CRR", "SLR", "inflation", "RBI", "interest rates", "bond yields", "CPI"]
+    },
+    {
+      "chunk_id": "rag_003",
+      "title": "SEBI LODR Regulations — Listed Entity Disclosure Obligations",
+      "source": "SEBI",
+      "source_url": "https://www.sebi.gov.in/legal/regulations/sep-2015/securities-and-exchange-board-of-india-listing-obligations-and-disclosure-requirements-regulations-2015_31791.html",
+      "category": "SEBI_REGULATION",
+      "trust_score": 95,
+      "date": "2015-09-02",
+      "content": "SEBI (Listing Obligations and Disclosure Requirements) Regulations 2015 (LODR) mandate that listed entities on NSE/BSE must comply with stringent disclosure norms. Key requirements: (1) Financial Results — Listed entities must submit quarterly and annual financial results within 45 days of quarter end (60 days for annual). (2) Material Events — Companies must disclose any material event (mergers, acquisitions, regulatory orders, fraud alerts, CEO changes) within 24 hours. (3) Corporate Governance — Mandatory composition: at least 50% independent directors, an Audit Committee, Nomination & Remuneration Committee, and Stakeholder Relationship Committee. (4) Related Party Transactions — All related-party transactions above threshold must be pre-approved by the Audit Committee. (5) Insider Trading Compliance — Companies must implement a Code of Conduct for prevention of insider trading. (6) Annual Report — Must include Business Responsibility Report (BRR) and ESG disclosures for top 1000 companies. Non-compliance attracts fine up to ₹25 lakh per instance from SEBI.",
+      "keywords": ["LODR", "disclosure", "listed entity", "quarterly results", "corporate governance", "independent directors", "audit committee", "material events", "NSE", "BSE"]
+    },
+    {
+      "chunk_id": "rag_004",
+      "title": "RBI KYC/AML Master Direction 2016",
+      "source": "RBI",
+      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566",
+      "category": "RBI_KYC_AML",
+      "trust_score": 96,
+      "date": "2016-02-25",
+      "content": "RBI Master Direction — Know Your Customer (KYC) Directions 2016, updated periodically, apply to all Regulated Entities (REs) including banks, NBFCs, payment banks, and cooperative banks. Core KYC principles: (1) Customer Due Diligence (CDD) — REs must verify identity using Officially Valid Documents (OVDs): Aadhaar, PAN, Passport, Voter ID, Driving Licence, or NREGA job card. (2) Risk Categorisation — Customers are classified as Low, Medium, or High risk. High-risk customers (PEPs, NRIs, trusts, companies with complex ownership) require Enhanced Due Diligence (EDD). (3) Periodic KYC Update — Low risk: every 10 years, Medium risk: every 8 years, High risk: every 2 years. (4) Video-based Customer Identification Process (V-CIP) — Permitted for remote KYC. (5) Central KYC (CKYC) — Entities must upload KYC records to CERSAI's CKYC registry. (6) AML Reporting — Suspicious Transaction Reports (STRs) must be filed with FIU-IND within 7 days of suspicious activity detection. Failure to comply attracts penalties under PMLA 2002 and loss of banking licence.",
+      "keywords": ["KYC", "AML", "customer due diligence", "OVD", "Aadhaar", "PAN", "PEP", "STR", "FIU-IND", "CKYC", "CERSAI", "PMLA", "video KYC"]
+    },
+    {
+      "chunk_id": "rag_005",
+      "title": "SEBI Mutual Fund Regulations 1996 — Key Provisions",
+      "source": "SEBI",
+      "source_url": "https://www.sebi.gov.in/legal/regulations/oct-1996/sebi-mutual-funds-regulations-1996_160.html",
+      "category": "SEBI_REGULATION",
+      "trust_score": 95,
+      "date": "1996-12-09",
+      "content": "SEBI (Mutual Funds) Regulations 1996, as amended, govern the establishment, operation, and management of mutual funds in India. Key provisions: (1) Structure — Mutual funds must be constituted as trusts registered with SEBI. The trust has a Sponsor, Trustee, and Asset Management Company (AMC). (2) NAV Calculation — Net Asset Value must be calculated and published daily for open-ended schemes. (3) Categorisation — SEBI has mandated scheme categorisation: Equity (Large Cap, Mid Cap, Small Cap, Multi Cap, ELSS, Flexi Cap), Debt (Liquid, Ultra Short, Short, Medium, Long Duration), Hybrid, Solution-oriented, and Index/ETF. (4) Expense Ratio Limits — Equity funds: max 2.25% for first ₹500 crore AUM, declining slabs beyond. Debt funds: max 2.00%. (5) Exit Load — Cannot exceed 1% for equity funds after 12 months. (6) SIP Regulations — Minimum SIP amount ₹100 for micro-SIP. (7) Investor Protection — SEBI Investor Protection and Education Fund (IPEF) compensates investors in case of fraud. Mutual fund investments are subject to market risks; past performance is not guaranteed.",
+      "keywords": ["mutual fund", "NAV", "AMC", "trustee", "expense ratio", "SIP", "ELSS", "equity fund", "debt fund", "categorisation", "SEBI"]
+    },
+    {
+      "chunk_id": "rag_006",
+      "title": "FEMA 1999 — Foreign Exchange Management and FPI Regulations",
+      "source": "RBI",
+      "source_url": "https://www.rbi.org.in/Scripts/BS_FemaNotifications.aspx",
+      "category": "RBI_FEMA",
+      "trust_score": 96,
+      "date": "1999-06-01",
+      "content": "The Foreign Exchange Management Act (FEMA) 1999, administered by RBI with enforcement by Directorate of Enforcement (ED), regulates all cross-border capital flows in India. Key investment-relevant provisions: (1) FPI Regime — Foreign Portfolio Investors (FPIs) must register with SEBI to invest in Indian equity and debt markets. FPIs can invest up to 24% of paid-up capital of a listed company without prior approval (extendable to sectoral cap on board approval). (2) LRS — Liberalised Remittance Scheme allows resident individuals to remit up to USD 2,50,000 per financial year for investment in overseas stocks, ETFs, and real estate. TCS of 20% applies on LRS above ₹7 lakh. (3) ODI — Overseas Direct Investment by Indian companies governed by FEMA (ODI) Regulations 2022. (4) ECB — External Commercial Borrowings allow Indian companies to borrow from overseas at lower rates; subject to RBI-mandated end-use restrictions. (5) Sectoral FDI Limits — 100% FDI automatic route in sectors like insurance broking, defence (up to 49%), media. Government approval required for banking (>74%). Non-compliance with FEMA attracts civil penalties up to 3x the sum involved.",
+      "keywords": ["FEMA", "FPI", "LRS", "TCS", "ODI", "FDI", "ECB", "foreign investment", "hedging", "RBI", "remittance", "overseas investment"]
+    },
+    {
+      "chunk_id": "rag_007",
+      "title": "SEBI Insider Trading Regulations (PIT) 2015",
+      "source": "SEBI",
+      "source_url": "https://www.sebi.gov.in/legal/regulations/jan-2015/securities-and-exchange-board-of-india-prohibition-of-insider-trading-regulations-2015_31410.html",
+      "category": "SEBI_REGULATION",
+      "trust_score": 95,
+      "date": "2015-01-15",
+      "content": "SEBI (Prohibition of Insider Trading) Regulations 2015 (PIT Regulations) prohibit trading in securities of a listed company while in possession of Unpublished Price Sensitive Information (UPSI). Key definitions and obligations: (1) UPSI — Information that is not generally available and which, upon becoming generally available, is likely to materially affect the price of securities. Examples: financial results before announcement, mergers, dividends, business plans. (2) Insider — Anyone who is a connected person or has access to UPSI; includes promoters, directors, employees, auditors, and their relatives. (3) Trading Window — Companies must close the trading window for designated persons during the period when UPSI is available; typically 48 hours before board meeting announcing results and until 48 hours after results are published. (4) Pre-clearance — Trades above ₹10 lakh by designated persons require pre-clearance from the Compliance Officer. (5) Contra-trade Rule — Designated persons cannot execute a contra-trade within 6 months of a trade. (6) Disclosure Obligations — Promoters holding >25% must disclose trades within 2 trading days. SEBI can impose penalties up to ₹25 crore or 3x profit under Section 15G of SEBI Act.",
+      "keywords": ["insider trading", "UPSI", "trading window", "designated person", "pre-clearance", "contra-trade", "PIT regulations", "promoter disclosure", "SEBI", "compliance officer"]
+    },
+    {
+      "chunk_id": "rag_008",
+      "title": "RBI Prudential Norms for NBFCs and Capital Adequacy",
+      "source": "RBI",
+      "source_url": "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=20841",
+      "category": "RBI_PRUDENTIAL",
+      "trust_score": 96,
+      "date": "2022-10-22",
+      "content": "RBI's Scale-Based Regulation (SBR) framework for Non-Banking Financial Companies (NBFCs), effective from October 2022, classifies NBFCs into four layers based on AUM and systemic risk: (1) Base Layer (NBFC-BL) — NBFCs with asset size below ₹1,000 crore; lighter regulatory requirements. (2) Middle Layer (NBFC-ML) — NBFCs above ₹1,000 crore; must maintain capital adequacy ratio (CAR) of 15% with Tier-I capital at least 10%. (3) Upper Layer (NBFC-UL) — Top 10 NBFCs by asset size; subjected to enhanced supervision similar to banks. Must maintain Leverage Ratio (debt/equity) not exceeding 7:1. (4) Top Layer — NBFCs posing systemic risk; may be converted to banks at RBI's discretion. Prudential Requirements: (a) NPA Classification — 90-day overdue; provision 10% for substandard, 100% for loss assets. (b) Concentration Norms — Single-party exposure not exceeding 15% of Owned Funds for loans, 25% for investments. (c) Liquidity Coverage Ratio (LCR) — NBFC-UL must maintain LCR of 100% from April 2026. Investment implication: NBFC stocks rating depends on Gross NPA ratio, CAR, and AUM growth; investors must track RBI circulars on NBFC sector.",
+      "keywords": ["NBFC", "SBR", "capital adequacy", "NPA", "Tier-I", "leverage ratio", "LCR", "prudential norms", "scale-based regulation", "AUM", "RBI"]
+    }
+  ]
+}

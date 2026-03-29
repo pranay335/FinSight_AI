@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { sendChatMessage, getUserProfile, getPortfolioByRole } from "../services/chatApi";
+import ReactMarkdown from "react-markdown";
+import { sendChatMessage, getUserProfile, getPortfolioByRole } from "../../services/chatApi";
 import {
   LayoutDashboard, Newspaper, Bot, Briefcase, Bell, Settings,
   LogOut, Search, TrendingUp, TrendingDown, Zap, AlertTriangle,
@@ -751,8 +752,9 @@ function ResearchPage() {
           <Bot size={14} color="white" />
         </div>
         <div style={{ maxWidth: "80%", background: T.white, borderRadius: "0 12px 12px 12px", padding: "13px 16px", boxShadow: T.shadow }}>
-          <p style={{ fontSize: "0.88rem", lineHeight: 1.6 }}
-            dangerouslySetInnerHTML={{ __html: (msg.content || "").replace(/<teal>(.*?)<\/teal>/g, `<span style="color:${T.teal};font-weight:600">$1</span>`).replace(/<b>(.*?)<\/b>/g, "<strong>$1</strong>") }} />
+          <div style={{ fontSize: "0.88rem", lineHeight: 1.6, '.markdown-body p': { marginBottom: '0.8em' }, '.markdown-body ul': { paddingLeft: '1.5em', marginBottom: '0.8em' } }} className="markdown-body">
+            <ReactMarkdown>{msg.content || ""}</ReactMarkdown>
+          </div>
           {msg.sub && <p style={{ fontSize: "0.82rem", color: T.textSoft, marginTop: 5 }}>{msg.sub}</p>}
           {msg.citations?.length > 0 && (
             <div style={{ marginTop: 12 }}>
@@ -794,15 +796,15 @@ function ResearchPage() {
     } catch (err) {
       setMessages((p) => [
         ...p.filter((m) => !m.isTyping),
-        { 
-          role: "ai", 
-          content: `Based on Priya's current allocation (50% MF, 30% equity, 20% bonds), a <teal>25bps RBI rate hike</teal> would have a <b>moderate negative impact</b> on her bond holdings — estimated <b>-1.4% NAV reduction</b> on bond funds. However, her equity portion in <teal>Banking sector stocks</teal> may gain 2-3% as rate hike signals growth confidence.`, 
-          citations: ["RBI Monetary Policy Statement", "SEBI Bond Duration Guidelines"] 
+        {
+          role: "ai",
+          content: `Based on Priya's current allocation (50% MF, 30% equity, 20% bonds), a <teal>25bps RBI rate hike</teal> would have a <b>moderate negative impact</b> on her bond holdings — estimated <b>-1.4% NAV reduction</b> on bond funds. However, her equity portion in <teal>Banking sector stocks</teal> may gain 2-3% as rate hike signals growth confidence.`,
+          citations: ["RBI Monetary Policy Statement", "SEBI Bond Duration Guidelines"]
         },
-        { 
-          role: "suspicious", 
-          title: "Conflicting Report Detected", 
-          content: `A circulating social media post claiming "RBI to cut rates by 100bps" has a credibility score of 8/100. Source is unverified.` 
+        {
+          role: "suspicious",
+          title: "Conflicting Report Detected",
+          content: `A circulating social media post claiming "RBI to cut rates by 100bps" has a credibility score of 8/100. Source is unverified.`
         }
       ]);
     } finally {

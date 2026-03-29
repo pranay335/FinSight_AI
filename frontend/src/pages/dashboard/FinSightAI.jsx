@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { sendChatMessage, getUserProfile, getPortfolioByRole } from "../services/chatApi";
+import ReactMarkdown from "react-markdown";
+import { sendChatMessage, getUserProfile, getPortfolioByRole } from "../../services/chatApi";
 import {
   LayoutDashboard, Newspaper, Bot, Briefcase, Bell, Settings,
   LogOut, Search, TrendingUp, TrendingDown, Zap, AlertTriangle,
@@ -280,7 +281,7 @@ function Sidebar({ page, onPage, user, portfolio }) {
         ))}
       </nav>
       {/* Logout */}
-      <button className="nav-item" onClick={() => {}} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", border: "none", background: "transparent", color: T.textSoft, fontSize: "0.9rem", cursor: "pointer", width: "100%", marginTop: 8 }}>
+      <button className="nav-item" onClick={() => { }} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", border: "none", background: "transparent", color: T.textSoft, fontSize: "0.9rem", cursor: "pointer", width: "100%", marginTop: 8 }}>
         <LogOut size={18} />
         Logout
       </button>
@@ -638,8 +639,8 @@ function AskAIPage() {
     } catch (err) {
       setMessages((prev) => [
         ...prev.filter((m) => !m.isTyping),
-        { 
-          role: "ai", 
+        {
+          role: "ai",
           content: `The proposed $45B subsidy package is expected to be a major tailwind for <teal>Adani Green</teal> and <teal>Tata Power</teal>. Based on current policy drafts, we anticipate a <b>12–18% revenue uplift</b> for these holdings in FY25.`,
           citations: ["Ministry of Power (Draft v2.1)", "Bloomberg Energy Report"],
         },
@@ -689,12 +690,9 @@ function AskAIPage() {
         <div style={{ maxWidth: "80%" }}>
           <div className="chat-bubble-ai" style={{ padding: "14px 18px", boxShadow: T.shadow }}>
             {msg.content && (
-              <p style={{ fontSize: "0.9rem", lineHeight: 1.6, color: T.text }}
-                dangerouslySetInnerHTML={{
-                  __html: msg.content
-                    .replace(/<teal>(.*?)<\/teal>/g, `<span style="color:${T.teal};font-weight:600">$1</span>`)
-                    .replace(/<b>(.*?)<\/b>/g, `<strong>$1</strong>`)
-                }} />
+              <div style={{ fontSize: "0.9rem", lineHeight: 1.6, color: T.text, '.markdown-body p': { marginBottom: '0.8em' }, '.markdown-body ul': { paddingLeft: '1.5em', marginBottom: '0.8em' } }} className="markdown-body">
+                <ReactMarkdown>{msg.content}</ReactMarkdown>
+              </div>
             )}
             {msg.sub && <p style={{ fontSize: "0.85rem", color: T.textSoft, marginTop: 6 }}>{msg.sub}</p>}
             {msg.citations?.length > 0 && (
@@ -1043,13 +1041,13 @@ export default function RetailUser({ onUserSwitch }) {
     loadData();
   }, []);
 
-  const pages = { 
-    overview: <OverviewPage user={user} portfolio={portfolio} />, 
-    newsfeed: <NewsFeedPage />, 
-    askai: <AskAIPage />, 
-    portfolio: <PortfolioPage portfolio={portfolio} />, 
-    alerts: <AlertsPage />, 
-    settings: <SettingsPage user={user} /> 
+  const pages = {
+    overview: <OverviewPage user={user} portfolio={portfolio} />,
+    newsfeed: <NewsFeedPage />,
+    askai: <AskAIPage />,
+    portfolio: <PortfolioPage portfolio={portfolio} />,
+    alerts: <AlertsPage />,
+    settings: <SettingsPage user={user} />
   };
 
   if (loading) return (
