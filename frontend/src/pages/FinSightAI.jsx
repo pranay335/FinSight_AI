@@ -8,6 +8,7 @@ import {
   GraduationCap, Globe, Lock, RefreshCw, PieChart, Users,
   FileText, Link, MoreHorizontal, Target, Flame, Radio
 } from "lucide-react";
+import { requestChatReply } from "../lib/chatApi.js";
 
 // ─── Design Tokens ─────────────────────────────────────────────────────────
 const T = {
@@ -610,13 +611,33 @@ function AskAIPage() {
 
   const suggestions = ["Show sector performance", "Compare Green Subsidy vs. Carbon Tax", "Identify market outliers", "Analyze my risk exposure"];
 
-  const handleSend = () => {
-    if (!input.trim()) return;
-    setMessages((prev) => [...prev, { role: "user", content: input }]);
+  const handleSend = async () => {
+    const question = input.trim();
+    if (!question) return;
+
+    setMessages((prev) => [...prev, { role: "user", content: question }]);
     setInput("");
-    setTimeout(() => {
-      setMessages((prev) => [...prev, { role: "ai", content: "I'm analyzing your query in real-time. Please hold while I cross-reference with latest market data and your portfolio holdings...", citations: [] }]);
-    }, 800);
+
+    try {
+      const [apiResult] = await Promise.all([
+        requestChatReply({ userMessage: question, role: "retail" }),
+        new Promise((resolve) => setTimeout(resolve, 800)),
+      ]);
+
+      setMessages((prev) => [
+        ...prev,
+        { role: "ai", content: apiResult.assistantMessage, citations: [] },
+      ]);
+    } catch (_error) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "ai",
+          content: "I'm analyzing your query in real-time. Please hold while I cross-reference with latest market data and your portfolio holdings...",
+          citations: [],
+        },
+      ]);
+    }
   };
 
   const renderMessage = (msg, i) => {

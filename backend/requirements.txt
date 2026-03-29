@@ -3,3 +3,11 @@ uvicorn
 sqlalchemy
 pydantic
 python-dotenv
+requests
+rich
+chromadb
+langchain
+langchain-groq
+langchain-chroma
+langchain-huggingface
+sentence-transformers

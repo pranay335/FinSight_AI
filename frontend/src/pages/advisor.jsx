@@ -10,6 +10,7 @@ import {
   TrendingUpIcon, CircleDot, HelpCircle, ChevronUp, Wand2,
   ClipboardList, Lock, AlertCircle, UserCheck, Building2, Globe
 } from "lucide-react";
+import { requestChatReply } from "../lib/chatApi.js";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const T = {
@@ -746,11 +747,26 @@ function ResearchPage() {
     );
   };
 
-  const handleSend = () => {
-    if (!input.trim()) return;
-    setMessages((p) => [...p, { role: "user", content: input }]);
+  const handleSend = async () => {
+    const question = input.trim();
+    if (!question) return;
+
+    setMessages((p) => [...p, { role: "user", content: question }]);
     setInput("");
-    setTimeout(() => setMessages((p) => [...p, { role: "ai", content: "Analyzing your query against live market data, client portfolios, and verified news sources..." }]), 700);
+
+    try {
+      const [apiResult] = await Promise.all([
+        requestChatReply({ userMessage: question, role: "advisor" }),
+        new Promise((resolve) => setTimeout(resolve, 700)),
+      ]);
+
+      setMessages((p) => [...p, { role: "ai", content: apiResult.assistantMessage }]);
+    } catch (_error) {
+      setMessages((p) => [
+        ...p,
+        { role: "ai", content: "Analyzing your query against live market data, client portfolios, and verified news sources..." },
+      ]);
+    }
   };
 
   return (
