@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, useInView } from 'framer-motion'
 import {
   ShieldCheck, LayoutDashboard, Bot, ArrowRight,
-  ChevronRight, Star
+  ChevronRight
 } from 'lucide-react'
 import { useCountUp } from '../hooks/useCountUp.js'
 
@@ -99,12 +99,6 @@ export default function Home() {
 
         <div className="container-lg text-center pt-24 pb-16 relative z-10">
           <FadeInSection>
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 bg-fs-elevated border border-fs-border-green text-fs-green text-xs font-semibold px-4 py-1.5 rounded-full mb-8">
-              <Star size={12} fill="currentColor" />
-              Built for Union Bank of India — AI-CSPARC Hackathon 2025
-            </div>
-
             {/* Headline */}
             <h1 className="display-font font-extrabold leading-tight mb-6" style={{ fontSize: 'clamp(2.4rem, 5vw, 4rem)' }}>
               <span className="text-fs-text">Trusted Financial Intelligence</span>

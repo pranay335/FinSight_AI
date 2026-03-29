@@ -3,3 +3,15 @@ uvicorn
 sqlalchemy
 pydantic
 python-dotenv
+pymongo==4.16.0
+motor==3.7.0
+beanie==1.29.0
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+langchain-groq
+langchain
+langchain-community
+numexpr
+pandas
+yfinance

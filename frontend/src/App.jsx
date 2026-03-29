@@ -1,79 +1,38 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { useAuthStore } from './stores/authStore.js'
-import Home from './pages/Home.jsx'
-import Login from './pages/Login.jsx'
-import Register from './pages/Register.jsx'
-import RetailDashboard from './pages/dashboard/RetailDashboard.jsx'
-import AdvisorDashboard from './pages/dashboard/AdvisorDashboard.jsx'
-import PMDashboard from './pages/dashboard/PMDashboard.jsx'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import RetailUser from './pages/dashboard/FinSightAI'
+import AdvisorApp from './pages/dashboard/advisor'
+import PMApp from './pages/dashboard/pm'
 
-function ProtectedRoute({ children }) {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  if (!isAuthenticated) return <Navigate to="/login" replace />
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.35 }}
-    >
-      {children}
-    </motion.div>
-  )
-}
+function AppRoutes() {
+  const navigate = useNavigate();
 
-function LoginRoute() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  const role = useAuthStore((s) => s.role)
-  if (isAuthenticated) return <Navigate to={role === 'advisor' ? '/dashboard/advisor' : role === 'pm' ? '/dashboard/pm' : '/dashboard/retail'} replace />
-  return <Login />
-}
-
-function PageTransition({ children }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.35 }}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
-function AppContent() {
-  const location = useLocation()
+  const handleUserSwitch = (role) => {
+    if (role === 'advisor') navigate('/dashboard/advisor');
+    else if (role === 'pm') navigate('/dashboard/pm');
+    else navigate('/dashboard/retail');
+  };
 
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><Home /></PageTransition>} />
-        <Route path="/login" element={<LoginRoute />} />
-        <Route path="/register" element={<PageTransition><Register /></PageTransition>} />
-        <Route
-          path="/dashboard/retail"
-          element={<ProtectedRoute><RetailDashboard /></ProtectedRoute>}
-        />
-        <Route
-          path="/dashboard/advisor"
-          element={<ProtectedRoute><AdvisorDashboard /></ProtectedRoute>}
-        />
-        <Route
-          path="/dashboard/pm"
-          element={<ProtectedRoute><PMDashboard /></ProtectedRoute>}
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AnimatePresence>
-  )
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/dashboard/retail" element={<RetailUser onUserSwitch={handleUserSwitch} />} />
+      <Route path="/dashboard/advisor" element={<AdvisorApp onUserSwitch={handleUserSwitch} />} />
+      <Route path="/dashboard/pm" element={<PMApp onUserSwitch={handleUserSwitch} />} />
+      <Route path="/dashboard" element={<Navigate to="/dashboard/retail" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
 
 export default function App() {
   return (
     <BrowserRouter>
-      <AppContent />
+      <AppRoutes />
     </BrowserRouter>
   )
 }
