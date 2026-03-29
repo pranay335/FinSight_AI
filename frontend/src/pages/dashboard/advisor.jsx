@@ -101,6 +101,20 @@ const css = `
   .typing-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:${T.teal}; animation:typing 1.2s infinite; margin:0 2px; }
   .typing-dot:nth-child(2){animation-delay:0.2s;}
   .typing-dot:nth-child(3){animation-delay:0.4s;}
+  /* ── Markdown prose ── */
+  .ai-markdown h2{font-size:1rem;font-weight:700;margin:0.9em 0 0.4em;color:${T.navy};}
+  .ai-markdown h3{font-size:0.9rem;font-weight:700;margin:0.7em 0 0.3em;color:${T.navy};}
+  .ai-markdown ul,.ai-markdown ol{padding-left:1.4em;margin:0.4em 0 0.7em;}
+  .ai-markdown li{margin-bottom:0.25em;line-height:1.6;}
+  .ai-markdown p{margin:0 0 0.6em 0;}
+  .ai-markdown strong{color:${T.navy};font-weight:700;}
+  .ai-markdown blockquote{border-left:3px solid ${T.amber};background:rgba(245,158,11,0.05);padding:8px 14px;border-radius:4px;margin:0.6em 0;color:${T.textMid};}
+  .ai-markdown code{background:${T.surfaceLow};border-radius:4px;padding:1px 5px;font-family:'JetBrains Mono',monospace;font-size:0.82em;color:${T.navy};}
+  /* ── Sources accordion ── */
+  .sources-block p{margin:0 0 0.35em 0;}
+  .sources-block code{font-size:0.8em;}
+  details[open] .sources-arrow{transform:rotate(90deg);}
+  .sources-arrow{transition:transform 0.2s ease;}
 `;
 
 // ─── Tickers ──────────────────────────────────────────────────────────────────
@@ -746,17 +760,56 @@ function ResearchPage() {
         </div>
       </div>
     );
+    // ── Layer 2: Split response at Sources & Compliance delimiter ──
+    const SOURCES_DELIMITER = /---\s*\*\*Sources[^*]*\*\*|Sources\s*&\s*Compliance\s*:/i;
+    let mainContent = msg.content || "";
+    let sourcesContent = null;
+    const delimMatch = mainContent.search(SOURCES_DELIMITER);
+    if (delimMatch !== -1) {
+      sourcesContent = mainContent.slice(delimMatch).trim();
+      mainContent = mainContent.slice(0, delimMatch).trim();
+    }
+
     return (
       <div key={i} style={{ display: "flex", gap: 12 }}>
         <div style={{ width: 34, height: 34, borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <Bot size={14} color="white" />
         </div>
         <div style={{ maxWidth: "80%", background: T.white, borderRadius: "0 12px 12px 12px", padding: "13px 16px", boxShadow: T.shadow }}>
-          <div style={{ fontSize: "0.88rem", lineHeight: 1.6, '.markdown-body p': { marginBottom: '0.8em' }, '.markdown-body ul': { paddingLeft: '1.5em', marginBottom: '0.8em' } }} className="markdown-body">
-            <ReactMarkdown>{msg.content || ""}</ReactMarkdown>
+          {/* ── Main structured answer ── */}
+          <div className="ai-markdown" style={{ fontSize: "0.88rem", lineHeight: 1.7, color: T.text }}>
+            <ReactMarkdown>{mainContent}</ReactMarkdown>
           </div>
           {msg.sub && <p style={{ fontSize: "0.82rem", color: T.textSoft, marginTop: 5 }}>{msg.sub}</p>}
-          {msg.citations?.length > 0 && (
+
+          {/* ── Layer 3: Collapsible Sources & Compliance accordion ── */}
+          {sourcesContent && (
+            <details style={{ marginTop: 14, borderTop: `1px solid rgba(216,227,240,0.5)`, paddingTop: 12 }}>
+              <summary style={{
+                cursor: "pointer", fontSize: "0.72rem", fontWeight: 700,
+                letterSpacing: "0.06em", textTransform: "uppercase",
+                color: T.textSoft, display: "flex", alignItems: "center", gap: 6,
+                listStyle: "none", userSelect: "none"
+              }}>
+                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center",
+                  width: 16, height: 16, borderRadius: "50%", border: `1px solid ${T.textSoft}`,
+                  fontSize: "0.6rem", color: T.textSoft }} className="sources-arrow">▶</span>
+                Sources &amp; Compliance
+              </summary>
+              <div className="ai-markdown sources-block" style={{
+                marginTop: 10, fontSize: "0.78rem", lineHeight: 1.6,
+                color: T.textMid,
+                background: "rgba(0,107,92,0.04)",
+                border: `1px solid rgba(0,107,92,0.1)`,
+                borderRadius: 8, padding: "10px 14px"
+              }}>
+                <ReactMarkdown>{sourcesContent}</ReactMarkdown>
+              </div>
+            </details>
+          )}
+
+          {/* ── Fallback citation chips if no sources block ── */}
+          {!sourcesContent && msg.citations?.length > 0 && (
             <div style={{ marginTop: 12 }}>
               <div style={{ fontSize: "0.66rem", letterSpacing: "0.05em", textTransform: "uppercase", color: T.textSoft, fontWeight: 600, marginBottom: 6 }}>CITATIONS</div>
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>

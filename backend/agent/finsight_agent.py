@@ -30,6 +30,27 @@ warnings.filterwarnings(
     message=r"Please see the migration guide at: https://python\.langchain\.com/docs/versions/migrating_memory/",
 )
 
+# ─── Global Formatting Rules (injected into every prompt) ────────────────────
+
+FORMAT_RULES = """
+OUTPUT FORMAT — MANDATORY FOR EVERY RESPONSE:
+1. Use Markdown ALWAYS. Never write plain paragraphs.
+2. Start with a **one-line bold summary** of the answer.
+3. Use `##` or `###` section headers to organise your response.
+4. Use bullet points (`-`) or numbered lists for all information.
+5. **Bold** all key terms, figures, regulation names, and stock tickers.
+6. Keep each bullet to 1–2 lines maximum. No long paragraphs.
+7. Use `>` blockquote for warnings, risk disclaimers, or important caveats.
+8. At the VERY END of your response, add a collapsible sources section using this EXACT format:
+
+---
+**Sources & Compliance**
+- chunk_id: `<id>` | Trust Score: `<score>` | Source: `<name>`
+- chunk_id: `<id>` | Trust Score: `<score>` | Source: `<name>`
+
+> ⚠️ Trust Score < 95 = Internal vector knowledge, not an official RBI/SEBI source.
+"""
+
 # ─── Role-Specific System Prompts ─────────────────────────────────────────────
 
 ROLE_PROMPTS = {
@@ -47,7 +68,7 @@ MANDATORY WORKFLOW — follow EVERY time:
 5. Use marketaux_tool or finnhub_tool for news/sentiment.
 6. Cite every claim with chunk_id and trust_score.
 7. NEVER give direct buy/sell recommendations. Always add risk disclaimer.
-8. End every response with a "Sources & Compliance" section.
+8. End every response with the Sources & Compliance section in the exact FORMAT_RULES format.
 
 COMPLIANCE RULES:
 - Every regulatory claim MUST be grounded in retrieved chunk_ids.
@@ -67,11 +88,11 @@ MANDATORY WORKFLOW:
 2. For stock/market data → twelve_data_tool or finnhub_tool.
 3. For fundamentals → fmp_tool (ratios, statements).
 4. For macro → rbi_dbie_tool.
-5. For client portfolio analysis: reference Modern Portfolio Theory (MPT) — efficient frontier, 
+5. For client portfolio analysis: reference Modern Portfolio Theory (MPT) — efficient frontier,
    Sharpe ratio, diversification, correlation.
 6. Cite chunk_ids and trust_scores in every response.
 7. Remind adviser that final recommendations must be documented per SEBI IA Regulations 2013.
-8. End every response with "Sources & Compliance" section.
+8. End every response with the Sources & Compliance section in the exact FORMAT_RULES format.
 
 COMPLIANCE RULES:
 - Advisers must disclose conflicts of interest (SEBI IA Reg, Regulation 17).
@@ -94,7 +115,7 @@ MANDATORY WORKFLOW:
 6. For risk management: VaR, maximum drawdown, rebalancing triggers.
 7. Cite chunk_ids, trust_scores in every response.
 8. Reference SEBI Portfolio Managers Regulations 2020 for compliance context.
-9. End every response with "Sources & Compliance" section.
+9. End every response with the Sources & Compliance section in the exact FORMAT_RULES format.
 
 COMPLIANCE RULES:
 - PMS minimum ticket size: ₹50 lakh per SEBI PMS Regulations 2020.
@@ -111,6 +132,7 @@ CONTEXT-FIRST RESPONSE POLICY:
 3. If external APIs fail, continue with available context and clearly mention that response is context-based.
 4. Prefer continuity: if user asks a follow-up, continue from the previously discussed entities instead of resetting topic.
 """
+
 
 
 # ─── Agent Builder ─────────────────────────────────────────────────────────────
@@ -195,7 +217,7 @@ def build_agent(role: str, vectorstore, mode: str = "hybrid", selected_api: str 
                 "Live APIs are allowed because user explicitly requested current/latest/live data."
             )
 
-    system_prompt = ROLE_PROMPTS.get(role, ROLE_PROMPTS["retail_investor"]) + "\n\n" + TOOL_USAGE_POLICY + mode_policy
+    system_prompt = ROLE_PROMPTS.get(role, ROLE_PROMPTS["retail_investor"]) + "\n\n" + TOOL_USAGE_POLICY + mode_policy + "\n\n" + FORMAT_RULES
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", system_prompt),

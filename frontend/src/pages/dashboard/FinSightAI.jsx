@@ -8,7 +8,7 @@ import {
   Shield, CheckCircle, Clock, BarChart2, Activity, ArrowUpRight,
   ArrowDownRight, Filter, ChevronDown, X, Info, Star,
   GraduationCap, Globe, Lock, RefreshCw, PieChart, Users,
-  FileText, Link, MoreHorizontal, Target, Flame, Radio
+  FileText, Link, MoreHorizontal, Target, Flame, Radio, Plus
 } from "lucide-react";
 
 // ─── Design Tokens ─────────────────────────────────────────────────────────
@@ -87,7 +87,24 @@ const css = `
   .typing-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:${T.teal}; animation:typing 1.2s infinite; margin:0 2px; }
   .typing-dot:nth-child(2){animation-delay:0.2s;}
   .typing-dot:nth-child(3){animation-delay:0.4s;}
+  /* ── AI Markdown prose styles ── */
+  .ai-markdown p { margin: 0 0 0.6em 0; }
+  .ai-markdown p:last-child { margin-bottom: 0; }
+  .ai-markdown ul, .ai-markdown ol { padding-left: 1.4em; margin: 0 0 0.7em 0; }
+  .ai-markdown li { margin-bottom: 0.25em; line-height: 1.65; }
+  .ai-markdown h2 { font-size: 0.95rem; font-weight: 700; margin: 0.9em 0 0.4em; color: ${T.navy}; }
+  .ai-markdown h3 { font-size: 0.88rem; font-weight: 700; margin: 0.7em 0 0.3em; color: ${T.navy}; }
+  .ai-markdown strong { font-weight: 700; color: ${T.navy}; }
+  .ai-markdown code { background: ${T.surfaceLow}; border-radius: 4px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 0.83em; color: ${T.teal}; }
+  .ai-markdown blockquote { border-left: 3px solid ${T.amber}; margin: 0.6em 0; padding: 6px 12px; background: rgba(245,158,11,0.05); color: ${T.textMid}; border-radius: 0 6px 6px 0; }
+  .ai-markdown hr { border: none; border-top: 1px solid rgba(216,227,240,0.5); margin: 10px 0; }
+  /* ── Sources accordion ── */
+  .sources-block p { margin: 0 0 0.35em 0; }
+  .sources-block code { font-size: 0.8em; }
+  details[open] .sources-arrow { transform: rotate(90deg); }
+  .sources-arrow { transition: transform 0.2s ease; display: inline-flex; }
 `;
+
 
 // ─── Ticker Bar ─────────────────────────────────────────────────────────────
 const tickers = [
@@ -291,104 +308,441 @@ function Sidebar({ page, onPage, user, portfolio }) {
 
 // ─── Overview Page ────────────────────────────────────────────────────────────
 function OverviewPage() {
-  const portfolioStats = [
-    { label: "Total Value", val: "₹42.8L", chg: "+1.2%", up: true },
-    { label: "Today's P&L", val: "₹51,360", chg: "+1.2%", up: true },
-    { label: "Invested", val: "₹38.2L", chg: null },
-    { label: "Returns", val: "11.8%", chg: "+2.3% MoM", up: true },
+  // ── Change 1: State ──────────────────────────────────────────────────────
+  const [watchlist, setWatchlist] = useState([
+    { ticker: "TATAMOTORS", name: "Tata Motors",    price: "924.35",   chg: "+2.14%", up: true,  vol: "12.4M", mktCap: "₹3.4L Cr", pe: "8.2",  week52: "619 – 1,179" },
+    { ticker: "WIPRO",      name: "Wipro Ltd",       price: "481.20",   chg: "-0.87%", up: false, vol: "6.1M",  mktCap: "₹2.5L Cr", pe: "21.4", week52: "370 – 589" },
+    { ticker: "BAJFINANCE", name: "Bajaj Finance",   price: "6,842.00", chg: "+1.32%", up: true,  vol: "3.8M",  mktCap: "₹4.1L Cr", pe: "31.7", week52: "6,187 – 8,192" },
+  ]);
+  const [showAddSymbol, setShowAddSymbol]   = useState(false);
+  const [symbolSearch, setSymbolSearch]     = useState("");
+  const [selectedStock, setSelectedStock]   = useState(null);
+
+  const allSymbols = [
+    { ticker: "NIFTY50",  name: "Nifty 50 Index",         price: "22,096.75", chg: "+0.82%", up: true,  vol: "—",    mktCap: "—",        pe: "22.1", week52: "18,837 – 22,794" },
+    { ticker: "SBIN",     name: "State Bank of India",     price: "772.45",   chg: "+1.10%", up: true,  vol: "18.2M",mktCap: "₹6.9L Cr", pe: "9.4",  week52: "543 – 912" },
+    { ticker: "ITC",      name: "ITC Ltd",                  price: "428.10",   chg: "+0.44%", up: true,  vol: "9.3M", mktCap: "₹5.3L Cr", pe: "27.8", week52: "390 – 528" },
+    { ticker: "HCLTECH",  name: "HCL Technologies",         price: "1,534.00", chg: "-0.33%", up: false, vol: "4.7M", mktCap: "₹4.2L Cr", pe: "26.3", week52: "1,235 – 1,960" },
+    { ticker: "MARUTI",   name: "Maruti Suzuki",            price: "12,410.00",chg: "+0.91%", up: true,  vol: "1.1M", mktCap: "₹3.7L Cr", pe: "29.1", week52: "9,832 – 13,680" },
+    { ticker: "ONGC",     name: "ONGC",                     price: "268.30",   chg: "-1.22%", up: false, vol: "14.6M",mktCap: "₹3.4L Cr", pe: "7.3",  week52: "193 – 345" },
   ];
-  const topHoldings = [
-    { name: "ADANI GREEN", ticker: "AG", shares: "240.5", val: "₹8.2L", chg: "+4.2%", up: true },
-    { name: "TATA POWER", ticker: "TP", shares: "1,200", val: "₹6.1L", chg: "+2.8%", up: true },
-    { name: "RELIANCE", ticker: "RI", shares: "180", val: "₹5.4L", chg: "-1.3%", up: false },
-    { name: "HDFC BANK", ticker: "HB", shares: "320", val: "₹4.6L", chg: "+0.9%", up: true },
-    { name: "INFOSYS", ticker: "IN", shares: "250", val: "₹4.1L", chg: "+1.1%", up: true },
-  ];
+
   const aiInsights = [
     { text: "RBI policy shift may impact your banking exposure (+12% weight)", type: "warn" },
     { text: "Green energy holdings aligned with ₹45B subsidy package", type: "pos" },
     { text: "Dark pool activity detected in 2 of your tech holdings", type: "warn" },
   ];
 
+  // ── Mood gauge helpers ────────────────────────────────────────────────────
+  const moodValue  = 72;
+  const moodColor  = moodValue <= 33 ? T.red : moodValue <= 66 ? T.amber : T.teal;
+  const moodLabel  = moodValue <= 33 ? "BEARISH" : moodValue <= 66 ? "NEUTRAL" : "BULLISH";
+  const R = 110, cx = 150, cy = 145;
+  const arcLen     = Math.PI * R;                          // half-circle arc length
+  const filled     = (moodValue / 100) * arcLen;
+  const arcPath    = `M ${cx - R},${cy} A ${R},${R} 0 0 1 ${cx + R},${cy}`;
+  // Needle: -90deg = left end, +90deg = right end; 72% → rotate((72/100)*180 - 90) from center
+  const needleDeg  = (moodValue / 100) * 180 - 90;
+
+  // ── Symbol search ─────────────────────────────────────────────────────────
+  const filteredSymbols = allSymbols.filter(s =>
+    symbolSearch === "" ||
+    s.ticker.toLowerCase().includes(symbolSearch.toLowerCase()) ||
+    s.name.toLowerCase().includes(symbolSearch.toLowerCase())
+  ).slice(0, 6);
+
+  // ── Candle data for flyout ────────────────────────────────────────────────
+  const candles = [
+    { x: 20,  o: 80,  h: 70,  l: 90,  c: 75,  up: true  },
+    { x: 60,  o: 75,  h: 65,  l: 88,  c: 70,  up: true  },
+    { x: 100, o: 70,  h: 75,  l: 62,  c: 78,  up: false },
+    { x: 140, o: 78,  h: 68,  l: 85,  c: 72,  up: true  },
+    { x: 180, o: 72,  h: 60,  l: 80,  c: 65,  up: true  },
+    { x: 220, o: 65,  h: 58,  l: 74,  c: 70,  up: false },
+    { x: 260, o: 70,  h: 62,  l: 80,  c: 68,  up: true  },
+    { x: 300, o: 68,  h: 55,  l: 75,  c: 60,  up: true  },
+    { x: 340, o: 60,  h: 50,  l: 70,  c: 55,  up: true  },
+    { x: 380, o: 55,  h: 48,  l: 65,  c: 52,  up: true  },
+  ];
+  const timeLbls = ["9:30","10:00","10:30","11:00","11:30","12:00","12:30","1:00","1:30","2:00"];
+
   return (
     <div className="main-scroll fade-in">
-      {/* Hero */}
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 20 }}>
-          <div>
-            <div className="overview-hero">Portfolio<br />Intelligence</div>
-            <p style={{ color: T.textSoft, fontSize: "0.95rem", marginTop: 8 }}>Real-time analysis across all your holdings</p>
+
+      {/* ── Change 2: Greeting Header + KPI Row ──────────────────────────── */}
+      <div style={{ marginBottom: 24 }}>
+        {/* Greeting + Refresh */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
+          <div style={{ maxWidth: 680 }}>
+            <div className="sora" style={{ fontWeight: 800, fontSize: "2rem", color: T.navy, lineHeight: 1.2 }}>
+              Markets are charging ahead —<br />are you riding the wave, Arjun?
+            </div>
+            <p style={{ fontFamily: "Inter", fontSize: "0.88rem", color: T.textSoft, marginTop: 6 }}>
+              Your daily market intelligence briefing — {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+            </p>
           </div>
-          <button className="grad-btn" style={{ borderRadius: 8, padding: "10px 20px", fontWeight: 600, fontSize: "0.875rem", display: "flex", alignItems: "center", gap: 8 }}>
+          <button className="grad-btn" style={{ borderRadius: 8, padding: "10px 20px", fontWeight: 600, fontSize: "0.875rem", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
             <RefreshCw size={14} /> Refresh Data
           </button>
         </div>
-        {/* Stats row */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
-          {portfolioStats.map((s) => (
-            <div key={s.label} className="card" style={{ padding: "20px 22px" }}>
-              <div style={{ fontSize: "0.7rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>{s.label}</div>
-              <div className="mono" style={{ fontSize: "1.5rem", fontWeight: 700, color: T.navy }}>{s.val}</div>
-              {s.chg && <div style={{ marginTop: 4, fontSize: "0.8rem", color: s.up ? T.teal : T.red, fontWeight: 600 }}>{s.chg}</div>}
+
+        {/* KPI cards */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 }}>
+          {[
+            { label: "TOTAL VALUE",      val: "₹42.8L",   sub: "+1.2% today",          subColor: T.teal },
+            { label: "TODAY'S P&L",      val: "₹51,360",  sub: "+1.2%",                 subColor: T.teal },
+            { label: "PORTFOLIO ALPHA",  val: "+3.1%",    sub: "vs Nifty 50 benchmark", subColor: T.textSoft },
+            { label: "SIGNALS TODAY",    val: "843",      sub: "92% high credibility",  subColor: T.teal },
+          ].map(k => (
+            <div key={k.label} className="card" style={{ padding: "20px 22px" }}>
+              <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>{k.label}</div>
+              <div className="mono" style={{ fontSize: "1.5rem", fontWeight: 700, color: T.navy }}>{k.val}</div>
+              <div style={{ fontSize: "0.78rem", color: k.subColor, fontWeight: 600, marginTop: 4 }}>{k.sub}</div>
             </div>
           ))}
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 20 }}>
-        {/* Holdings */}
-        <div className="card" style={{ padding: 24 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-            <div className="sora" style={{ fontWeight: 700, fontSize: "1.1rem" }}>Top Holdings</div>
-            <button style={{ background: "transparent", border: "none", color: T.teal, fontWeight: 600, fontSize: "0.875rem", cursor: "pointer" }}>View All →</button>
+      {/* ── Change 3: Market Mood Meter + AI Insights + Sentiment — one row ── */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
+
+        {/* Col 1 – Market Pulse card (compact) */}
+        <div className="card" style={{ padding: 20 }}>
+          {/* Card header */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span className="sora" style={{ fontWeight: 700, fontSize: "1rem" }}>Market Pulse</span>
+              <span className="live-dot" />
+              <span style={{ fontSize: "0.7rem", color: T.teal, fontWeight: 700, letterSpacing: "0.04em" }}>LIVE</span>
+            </div>
+            <span className="chip chip-gray" style={{ fontSize: "0.6rem" }}>NSE · 12:34 PM</span>
           </div>
-          {topHoldings.map((h, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 0", borderBottom: i < topHoldings.length - 1 ? `1px solid rgba(216,227,240,0.3)` : "none" }}>
-              <div style={{ width: 38, height: 38, borderRadius: 10, background: T.surfaceLow, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.7rem", color: T.navy, fontFamily: "Sora" }}>{h.ticker}</div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{h.name}</div>
-                <div style={{ fontSize: "0.78rem", color: T.textSoft, marginTop: 1 }}>{h.shares} shares</div>
+
+          {/* Mood Gauge SVG — compact height */}
+          <svg viewBox="0 0 300 155" width="100%" style={{ display: "block" }}>
+            <path d={arcPath} fill="none" stroke={T.surfaceLow} strokeWidth={18} strokeLinecap="round" />
+            <path
+              d={arcPath} fill="none" stroke={moodColor} strokeWidth={18} strokeLinecap="round"
+              strokeDasharray={`${filled} ${arcLen}`} strokeDashoffset={0}
+            />
+            <line
+              x1={cx} y1={cy} x2={cx} y2={cy - R + 20}
+              stroke={moodColor} strokeWidth={3} strokeLinecap="round"
+              transform={`rotate(${needleDeg}, ${cx}, ${cy})`}
+            />
+            <circle cx={cx} cy={cy} r={6} fill={moodColor} />
+            <text x={cx} y={cy - 18} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="26" fontWeight="800" fill={T.teal}>{moodValue}</text>
+            <text x={cx} y={cy - 2}  textAnchor="middle" fontFamily="Inter" fontSize="11" fill={T.textSoft}>/100</text>
+            <text x={cx - R + 4} y={cy + 20} textAnchor="middle" fontFamily="Inter" fontSize="8" fontWeight="700" fill={T.red}   letterSpacing="0.8">BEARISH</text>
+            <text x={cx}         y={cy + 20} textAnchor="middle" fontFamily="Inter" fontSize="8" fontWeight="700" fill={T.amber} letterSpacing="0.8">NEUTRAL</text>
+            <text x={cx + R - 4} y={cy + 20} textAnchor="middle" fontFamily="Inter" fontSize="8" fontWeight="700" fill={T.teal}  letterSpacing="0.8">BULLISH</text>
+          </svg>
+
+          {/* Mood chip */}
+          <div style={{ display: "flex", justifyContent: "center", marginTop: -2, marginBottom: 10 }}>
+            <span className="chip chip-teal">{moodLabel}</span>
+          </div>
+
+          {/* Description */}
+          <p style={{ fontFamily: "Inter", fontSize: "0.78rem", color: T.textSoft, lineHeight: 1.5, marginBottom: 10 }}>
+            Strong institutional buying across Renewables &amp; IT. FII inflows positive for 6 sessions.
+          </p>
+
+          {/* Sector tips — compact horizontal */}
+          <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ flex: 1, background: "rgba(0,191,165,0.06)", borderRadius: 8, padding: "8px 10px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 6 }}>
+                <TrendingUp size={12} color={T.teal} />
+                <span style={{ fontWeight: 700, fontSize: "0.72rem" }}>Watch</span>
               </div>
-              <div style={{ textAlign: "right" }}>
-                <div className="mono" style={{ fontWeight: 600, fontSize: "0.9rem" }}>{h.val}</div>
-                <div style={{ fontSize: "0.78rem", color: h.up ? T.teal : T.red, fontWeight: 600, marginTop: 1 }}>{h.chg}</div>
+              <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                {["Renewables", "IT", "Banking"].map(s => <span key={s} className="chip chip-teal" style={{ fontSize: "0.58rem" }}>{s}</span>)}
               </div>
+            </div>
+            <div style={{ flex: 1, background: "rgba(245,158,11,0.06)", borderRadius: 8, padding: "8px 10px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 6 }}>
+                <AlertTriangle size={12} color={T.amber} />
+                <span style={{ fontWeight: 700, fontSize: "0.72rem" }}>Caution</span>
+              </div>
+              <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                {["Energy", "Metals"].map(s => <span key={s} className="chip chip-amber" style={{ fontSize: "0.58rem" }}>{s}</span>)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Col 2 – AI Insights card */}
+        <div className="card" style={{ padding: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+            <Sparkles size={15} color={T.teal} />
+            <span className="sora" style={{ fontWeight: 700, fontSize: "0.95rem" }}>AI Insights</span>
+          </div>
+          {aiInsights.map((ins, i) => (
+            <div key={i} style={{ display: "flex", gap: 9, padding: "9px 0", borderBottom: i < aiInsights.length - 1 ? `1px solid rgba(216,227,240,0.25)` : "none" }}>
+              <div style={{ marginTop: 2, flexShrink: 0 }}>
+                {ins.type === "pos" ? <CheckCircle size={13} color={T.teal} /> : <AlertTriangle size={13} color={T.amber} />}
+              </div>
+              <p style={{ fontSize: "0.8rem", color: T.textMid, lineHeight: 1.5 }}>{ins.text}</p>
             </div>
           ))}
         </div>
 
-        {/* AI Insights */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div className="card" style={{ padding: 20 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-              <Sparkles size={16} color={T.teal} />
-              <span className="sora" style={{ fontWeight: 700, fontSize: "1rem" }}>AI Insights</span>
-            </div>
-            {aiInsights.map((ins, i) => (
-              <div key={i} style={{ display: "flex", gap: 10, padding: "10px 0", borderBottom: i < aiInsights.length - 1 ? `1px solid rgba(216,227,240,0.25)` : "none" }}>
-                <div style={{ marginTop: 2, flexShrink: 0 }}>
-                  {ins.type === "pos" ? <CheckCircle size={14} color={T.teal} /> : <AlertTriangle size={14} color={T.amber} />}
-                </div>
-                <p style={{ fontSize: "0.83rem", color: T.textMid, lineHeight: 1.5 }}>{ins.text}</p>
-              </div>
+        {/* Col 3 – Sentiment Score card */}
+        <div className="card" style={{ padding: 20 }}>
+          <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 12 }}>Sentiment Score</div>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 10 }}>
+            <span className="mono" style={{ fontSize: "2.2rem", fontWeight: 700, color: T.navy }}>78</span>
+            <span style={{ color: T.textSoft, fontSize: "1rem" }}>/100</span>
+          </div>
+          <div className="progress-bar" style={{ marginBottom: 10 }}>
+            <div className="progress-fill" style={{ width: "78%" }} />
+          </div>
+          <p style={{ fontSize: "0.78rem", color: T.textSoft, lineHeight: 1.5 }}>Sentiment highly bullish in Renewables following the subsidy announcement.</p>
+        </div>
+      </div>
+
+
+      {/* ── Change 4: Watchlist Section ───────────────────────────────────── */}
+      <div style={{ marginTop: 8 }}>
+        {/* Header */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+          <div>
+            <div className="sora" style={{ fontWeight: 700, fontSize: "1.1rem" }}>Watchlist</div>
+            <div style={{ fontFamily: "Inter", fontSize: "0.8rem", color: T.textSoft, marginTop: 2 }}>Track your favourite symbols</div>
+          </div>
+          <button
+            className="grad-btn"
+            onClick={() => setShowAddSymbol(true)}
+            style={{ borderRadius: 8, padding: "9px 18px", fontWeight: 700, fontSize: "0.84rem", display: "flex", alignItems: "center", gap: 7 }}
+          >
+            <Plus size={14} /> Add Symbol
+          </button>
+        </div>
+
+        {/* Table */}
+        <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+          {/* Header row */}
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr", gap: 12, padding: "10px 20px", background: T.surface }}>
+            {["SYMBOL", "PRICE", "CHANGE", "VOLUME", "MKT CAP"].map(h => (
+              <span key={h} style={{ fontSize: "0.66rem", color: T.textSoft, fontWeight: 700, letterSpacing: "0.05em" }}>{h}</span>
             ))}
           </div>
-          <div className="card" style={{ padding: 20 }}>
-            <div style={{ fontSize: "0.7rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 12 }}>Sentiment Score</div>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 10 }}>
-              <span className="mono" style={{ fontSize: "2rem", fontWeight: 700, color: T.navy }}>78</span>
-              <span style={{ color: T.textSoft, fontSize: "1rem" }}>/100</span>
-            </div>
-            <div className="progress-bar" style={{ marginBottom: 10 }}>
-              <div className="progress-fill" style={{ width: "78%" }} />
-            </div>
-            <p style={{ fontSize: "0.8rem", color: T.textSoft }}>Sentiment highly bullish in Renewables following the subsidy announcement.</p>
-          </div>
+
+          {/* Rows */}
+          {watchlist.length === 0 ? (
+            <div style={{ padding: 32, textAlign: "center", color: T.textSoft, fontSize: "0.88rem" }}>No symbols in your watchlist yet</div>
+          ) : (
+            watchlist.map((stock, i) => (
+              <div
+                key={stock.ticker}
+                className="row-hover"
+                onClick={() => setSelectedStock(stock)}
+                style={{
+                  display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr", gap: 12,
+                  padding: "13px 20px", cursor: "pointer", transition: "background 0.15s",
+                  borderTop: "1px solid rgba(216,227,240,0.2)", alignItems: "center",
+                }}
+              >
+                {/* Col 1: avatar + name */}
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: "50%", background: T.surfaceLow, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.65rem", color: T.navy, fontFamily: "Sora", flexShrink: 0 }}>
+                    {stock.ticker.slice(0, 2)}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: "0.88rem" }}>{stock.ticker}</div>
+                    <div style={{ fontSize: "0.73rem", color: T.textSoft }}>{stock.name}</div>
+                  </div>
+                </div>
+                {/* Col 2: price */}
+                <div className="mono" style={{ fontWeight: 600, fontSize: "0.9rem" }}>₹{stock.price}</div>
+                {/* Col 3: change */}
+                <div style={{ display: "flex", alignItems: "center", gap: 4, color: stock.up ? T.teal : T.red, fontWeight: 700, fontSize: "0.85rem" }}>
+                  {stock.up ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {stock.chg}
+                </div>
+                {/* Col 4: volume */}
+                <div style={{ fontSize: "0.85rem", color: T.textSoft }}>{stock.vol}</div>
+                {/* Col 5: mktCap + remove */}
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <span style={{ fontSize: "0.85rem", color: T.textSoft }}>{stock.mktCap}</span>
+                  <button
+                    onClick={e => { e.stopPropagation(); setWatchlist(watchlist.filter(w => w.ticker !== stock.ticker)); }}
+                    style={{ border: "none", background: "transparent", cursor: "pointer", color: T.textSoft, padding: "2px 4px", borderRadius: 4, lineHeight: 1 }}
+                    title="Remove"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
+
+      {/* ── Change 5: Add Symbol Modal ────────────────────────────────────── */}
+      {showAddSymbol && (
+        <>
+          {/* Backdrop */}
+          <div
+            onClick={() => { setShowAddSymbol(false); setSymbolSearch(""); }}
+            style={{ position: "fixed", inset: 0, background: "rgba(11,28,63,0.35)", backdropFilter: "blur(4px)", zIndex: 200 }}
+          />
+          {/* Modal */}
+          <div
+            onClick={e => e.stopPropagation()}
+            className="card"
+            style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%,-50%)", zIndex: 201, padding: 24, width: 420, maxWidth: "90vw", borderRadius: 16 }}
+          >
+            {/* Modal header */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+              <span className="sora" style={{ fontWeight: 700, fontSize: "1.05rem" }}>Add to Watchlist</span>
+              <button onClick={() => { setShowAddSymbol(false); setSymbolSearch(""); }} style={{ border: "none", background: T.surfaceLow, borderRadius: 6, width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+                <X size={14} color={T.textSoft} />
+              </button>
+            </div>
+
+            {/* Search input */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, border: "1px solid rgba(216,227,240,0.4)", borderRadius: 10, padding: "9px 14px", background: "white", marginBottom: 12 }}>
+              <Search size={14} color={T.textSoft} />
+              <input
+                autoFocus
+                className="input-field"
+                value={symbolSearch}
+                onChange={e => setSymbolSearch(e.target.value)}
+                placeholder="Search ticker or company name..."
+                style={{ flex: 1, border: "none", outline: "none", fontSize: "0.88rem", background: "transparent", color: T.text }}
+              />
+            </div>
+
+            {/* Results */}
+            {filteredSymbols.length === 0 ? (
+              <div style={{ textAlign: "center", color: T.textSoft, padding: "16px 0", fontSize: "0.85rem" }}>No results for "{symbolSearch}"</div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                {filteredSymbols.map(sym => {
+                  const already = watchlist.some(w => w.ticker === sym.ticker);
+                  return (
+                    <div
+                      key={sym.ticker}
+                      onClick={() => {
+                        if (already) return;
+                        setWatchlist(prev => [...prev, sym]);
+                        setShowAddSymbol(false);
+                        setSymbolSearch("");
+                      }}
+                      style={{
+                        display: "flex", alignItems: "center", gap: 12, padding: "10px 12px",
+                        borderRadius: 8, cursor: already ? "default" : "pointer",
+                        background: "transparent", transition: "background 0.12s",
+                      }}
+                      onMouseEnter={e => { if (!already) e.currentTarget.style.background = T.surfaceLow; }}
+                      onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}
+                    >
+                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: T.surfaceLow, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.62rem", color: T.navy, fontFamily: "Sora", flexShrink: 0 }}>
+                        {sym.ticker.slice(0, 2)}
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 700, fontSize: "0.88rem" }}>{sym.ticker}</div>
+                        <div style={{ fontSize: "0.78rem", color: T.textSoft }}>{sym.name}</div>
+                      </div>
+                      <div style={{ textAlign: "right" }}>
+                        <div className="mono" style={{ fontSize: "0.85rem", fontWeight: 600 }}>₹{sym.price}</div>
+                        <div style={{ fontSize: "0.78rem", color: sym.up ? T.teal : T.red, fontWeight: 600 }}>{sym.chg}</div>
+                      </div>
+                      {already && <span className="chip chip-teal" style={{ flexShrink: 0 }}>Added</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+
+      {/* ── Change 6: Stock Detail Flyout ─────────────────────────────────── */}
+      {selectedStock && (
+        <div
+          className="card fade-in"
+          style={{
+            position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)",
+            zIndex: 150, width: 740, maxWidth: "92vw", borderRadius: 16, overflow: "hidden",
+          }}
+        >
+          {/* Close */}
+          <button
+            onClick={() => setSelectedStock(null)}
+            style={{ position: "absolute", top: 14, right: 14, border: "none", background: T.surfaceLow, borderRadius: 6, width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 2 }}
+          >
+            <X size={14} color={T.textSoft} />
+          </button>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 260px", gap: 0 }}>
+            {/* Left – chart area */}
+            <div style={{ padding: 20 }}>
+              <div style={{ marginBottom: 4 }}>
+                <span className="sora" style={{ fontWeight: 700, fontSize: "1rem" }}>{selectedStock.ticker}</span>
+                <span style={{ fontSize: "0.8rem", color: T.textSoft, marginLeft: 8 }}>{selectedStock.name}</span>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span className="mono" style={{ fontSize: "1.4rem", fontWeight: 700, color: T.navy }}>₹{selectedStock.price}</span>
+                <span className={`chip ${selectedStock.up ? "chip-teal" : "chip-red"}`}>{selectedStock.chg}</span>
+              </div>
+
+              {/* Mini candlestick */}
+              <div style={{ background: T.navy, borderRadius: 10, padding: "12px 16px", marginTop: 12 }}>
+                <svg viewBox="0 0 400 140" width="100%">
+                  {candles.map((c, i) => {
+                    const color = c.up ? T.teal : "#8B2020";
+                    const bodyTop = Math.min(c.o, c.c), bodyH = Math.abs(c.o - c.c) || 2;
+                    return (
+                      <g key={i}>
+                        <line x1={c.x} y1={c.h} x2={c.x} y2={c.l} stroke={color} strokeWidth={1.5} />
+                        <rect x={c.x - 7} y={bodyTop} width={14} height={bodyH} rx={2} fill={color} />
+                      </g>
+                    );
+                  })}
+                </svg>
+                {/* Time labels */}
+                <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
+                  {timeLbls.map(t => (
+                    <span key={t} style={{ fontSize: "0.6rem", color: "rgba(255,255,255,0.4)" }}>{t}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right – key stats */}
+            <div style={{ padding: 20, borderLeft: "1px solid rgba(216,227,240,0.2)", background: T.surface, borderRadius: "0 16px 16px 0" }}>
+              <div className="sora" style={{ fontWeight: 700, fontSize: "0.9rem", marginBottom: 14 }}>Key Stats</div>
+              {[
+                ["52W Range",  selectedStock.week52, false],
+                ["P/E Ratio",  selectedStock.pe,     false],
+                ["Volume",     selectedStock.vol,     false],
+                ["Market Cap", selectedStock.mktCap,  false],
+                ["Day Change", selectedStock.chg,     true ],
+              ].map(([label, val, isChg]) => (
+                <div key={label} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid rgba(216,227,240,0.2)", fontSize: "0.84rem" }}>
+                  <span style={{ color: T.textSoft }}>{label}</span>
+                  <span style={{ color: isChg ? (selectedStock.up ? T.teal : T.red) : T.navy, fontWeight: 600 }}>{val}</span>
+                </div>
+              ))}
+
+              <button style={{
+                width: "100%", border: `1px solid ${T.teal}`, background: "transparent",
+                color: T.teal, borderRadius: 8, padding: "9px", fontWeight: 600, fontSize: "0.82rem",
+                cursor: "pointer", marginTop: 14, display: "flex", alignItems: "center",
+                justifyContent: "center", gap: 7,
+              }}>
+                <Sparkles size={12} /> Ask AI about this stock
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
+
 
 // ─── News Feed Page ───────────────────────────────────────────────────────────
 function NewsFeedPage() {
@@ -682,20 +1036,58 @@ function AskAIPage() {
         </div>
       </div>
     );
+    // Split response at the Sources & Compliance divider
+    const SOURCES_DELIMITER = /---\s*\*\*Sources[^*]*\*\*|Sources\s*&\s*Compliance\s*:/i;
+    let mainContent = msg.content || "";
+    let sourcesContent = null;
+    const delimMatch = mainContent.search(SOURCES_DELIMITER);
+    if (delimMatch !== -1) {
+      sourcesContent = mainContent.slice(delimMatch).trim();
+      mainContent = mainContent.slice(0, delimMatch).trim();
+    }
+
     return (
       <div key={i} style={{ display: "flex", gap: 14 }}>
         <div style={{ width: 36, height: 36, borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <Bot size={16} color="white" />
         </div>
-        <div style={{ maxWidth: "80%" }}>
-          <div className="chat-bubble-ai" style={{ padding: "14px 18px", boxShadow: T.shadow }}>
-            {msg.content && (
-              <div style={{ fontSize: "0.9rem", lineHeight: 1.6, color: T.text, '.markdown-body p': { marginBottom: '0.8em' }, '.markdown-body ul': { paddingLeft: '1.5em', marginBottom: '0.8em' } }} className="markdown-body">
-                <ReactMarkdown>{msg.content}</ReactMarkdown>
-              </div>
-            )}
+        <div style={{ maxWidth: "82%" }}>
+          <div className="chat-bubble-ai" style={{ padding: "16px 20px", boxShadow: T.shadow }}>
+            {/* ── Main structured answer ── */}
+            <div className="ai-markdown" style={{ fontSize: "0.88rem", lineHeight: 1.7, color: T.text }}>
+              <ReactMarkdown>{mainContent}</ReactMarkdown>
+            </div>
+
             {msg.sub && <p style={{ fontSize: "0.85rem", color: T.textSoft, marginTop: 6 }}>{msg.sub}</p>}
-            {msg.citations?.length > 0 && (
+
+            {/* ── Collapsible Sources & Compliance ── */}
+            {sourcesContent && (
+              <details style={{ marginTop: 14, borderTop: `1px solid rgba(216,227,240,0.5)`, paddingTop: 12 }}>
+                <summary style={{
+                  cursor: "pointer", fontSize: "0.72rem", fontWeight: 700,
+                  letterSpacing: "0.06em", textTransform: "uppercase",
+                  color: T.textSoft, display: "flex", alignItems: "center", gap: 6,
+                  listStyle: "none", userSelect: "none"
+                }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center",
+                    width: 16, height: 16, borderRadius: "50%", border: `1px solid ${T.textSoft}`,
+                    fontSize: "0.6rem", color: T.textSoft }} className="sources-arrow">▶</span>
+                  Sources &amp; Compliance
+                </summary>
+                <div className="ai-markdown sources-block" style={{
+                  marginTop: 10, fontSize: "0.78rem", lineHeight: 1.6,
+                  color: T.textMid,
+                  background: "rgba(0,107,92,0.04)",
+                  border: `1px solid rgba(0,107,92,0.1)`,
+                  borderRadius: 8, padding: "10px 14px"
+                }}>
+                  <ReactMarkdown>{sourcesContent}</ReactMarkdown>
+                </div>
+              </details>
+            )}
+
+            {/* ── Tool citation chips (fallback if no sources block) ── */}
+            {!sourcesContent && msg.citations?.length > 0 && (
               <div style={{ marginTop: 14 }}>
                 <div style={{ fontSize: "0.68rem", letterSpacing: "0.05em", textTransform: "uppercase", color: T.textSoft, fontWeight: 600, marginBottom: 8 }}>CITATIONS</div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -712,6 +1104,7 @@ function AskAIPage() {
       </div>
     );
   };
+
 
   return (
     <div style={{ display: "flex", height: "calc(100vh - 84px)", overflow: "hidden" }} className="fade-in">
@@ -789,6 +1182,16 @@ function AskAIPage() {
 
 // ─── Portfolio Page ───────────────────────────────────────────────────────────
 function PortfolioPage() {
+  // ── Change 1: State ──
+  const [portfolios, setPortfolios] = useState([
+    { id: 1, name: "Growth Portfolio", type: "Equity", totalValue: "₹42.8L", dayGain: "₹51,360", totalReturns: "+₹4.6L", invested: "₹38.2L", dayGainPct: "+1.2%", returnsPct: "+12.0%" },
+    { id: 2, name: "Conservative Fund", type: "Debt + Gold", totalValue: "₹18.3L", dayGain: "₹9,150", totalReturns: "+₹1.2L", invested: "₹17.1L", dayGainPct: "+0.5%", returnsPct: "+7.0%" },
+  ]);
+  const [activePortfolio, setActivePortfolio] = useState(0);
+  const [showNewForm, setShowNewForm] = useState(false);
+  const [newPortfolio, setNewPortfolio] = useState({ name: "", type: "", riskProfile: "", targetReturn: "", investedAmount: "", notes: "" });
+  const [formError, setFormError] = useState("");
+
   const sectors = [
     { name: "Renewables", alloc: 38, val: "₹16.3L", chg: "+4.1%", up: true },
     { name: "Banking", alloc: 22, val: "₹9.4L", chg: "+0.8%", up: true },
@@ -798,78 +1201,270 @@ function PortfolioPage() {
   ];
   const colors = [T.teal, "#3B82F6", "#8B5CF6", T.amber, "#10B981"];
 
+  const handleCreatePortfolio = () => {
+    if (!newPortfolio.name.trim() || !newPortfolio.type || !newPortfolio.riskProfile) {
+      setFormError("Please fill in Portfolio Name, Type, and Risk Profile.");
+      return;
+    }
+    const created = {
+      id: portfolios.length + 1,
+      name: newPortfolio.name,
+      type: newPortfolio.type,
+      riskProfile: newPortfolio.riskProfile,
+      targetReturn: newPortfolio.targetReturn,
+      investedAmount: newPortfolio.investedAmount,
+      notes: newPortfolio.notes,
+      totalValue: "₹0",
+      dayGain: "₹0",
+      totalReturns: "+₹0",
+      invested: newPortfolio.investedAmount || "₹0",
+      dayGainPct: "0.0%",
+      returnsPct: "0.0%",
+    };
+    const updated = [...portfolios, created];
+    setPortfolios(updated);
+    setActivePortfolio(updated.length - 1);
+    setShowNewForm(false);
+    setNewPortfolio({ name: "", type: "", riskProfile: "", targetReturn: "", investedAmount: "", notes: "" });
+    setFormError("");
+  };
+
+  const ap = activePortfolio !== null ? portfolios[activePortfolio] : null;
+
+  const riskColors = { Conservative: "#3B82F6", Moderate: T.teal, "Moderate-High": T.amber, Aggressive: T.red };
+
   return (
     <div className="main-scroll fade-in">
-      <div style={{ marginBottom: 24, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <div className="sora" style={{ fontSize: "2rem", fontWeight: 800, marginBottom: 4 }}>My Portfolio</div>
-          <p style={{ color: T.textSoft, fontSize: "0.9rem" }}>Comprehensive view of your financial assets</p>
-        </div>
-        <button className="grad-btn" style={{ borderRadius: 8, padding: "10px 18px", fontWeight: 600, fontSize: "0.875rem", display: "flex", alignItems: "center", gap: 8 }}>
-          <PieChart size={14} /> Add Holding
-        </button>
-      </div>
-      {/* Summary row */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 }}>
-        {[["Total Value", "₹42.8L", "+1.2%", true], ["Day's Gain", "₹51,360", "+1.2%", true], ["Total Returns", "+₹4.6L", "+12.0%", true], ["Invested", "₹38.2L", null, null]].map(([l, v, c, u]) => (
-          <div key={l} className="card" style={{ padding: "20px 22px" }}>
-            <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>{l}</div>
-            <div className="mono" style={{ fontSize: "1.5rem", fontWeight: 700, color: T.navy }}>{v}</div>
-            {c && <div style={{ color: u ? T.teal : T.red, fontWeight: 600, fontSize: "0.8rem", marginTop: 4 }}>{c}</div>}
+
+      {/* ── Change 2: Portfolio Selector Row ── */}
+      <div style={{ display: "flex", gap: 14, overflowX: "auto", paddingBottom: 8, marginBottom: 24 }}>
+        {portfolios.map((p, idx) => (
+          <div
+            key={p.id}
+            onClick={() => { setActivePortfolio(idx); setShowNewForm(false); }}
+            className={activePortfolio === idx && !showNewForm ? "" : "card"}
+            style={{
+              minWidth: 180, padding: 18, cursor: "pointer", borderRadius: 12, flexShrink: 0,
+              background: activePortfolio === idx && !showNewForm ? T.surfaceLow : "#fff",
+              borderLeft: activePortfolio === idx && !showNewForm ? `4px solid ${T.teal}` : "4px solid transparent",
+              boxShadow: "0 2px 12px rgba(11,28,63,0.08)",
+              transition: "all 0.15s",
+            }}
+          >
+            <div className="sora" style={{ fontWeight: 700, fontSize: "0.92rem", marginBottom: 6, color: T.navy }}>{p.name}</div>
+            <span className={`chip ${idx % 2 === 0 ? "chip-teal" : "chip-navy"}`} style={{ marginBottom: 10, display: "inline-block" }}>{p.type}</span>
+            <div className="mono" style={{ fontSize: "1.15rem", fontWeight: 700, color: T.navy, marginBottom: 3 }}>{p.totalValue}</div>
+            <div style={{ fontSize: "0.78rem", fontWeight: 600, color: p.dayGainPct.startsWith("+") ? T.teal : T.red }}>{p.dayGainPct} today</div>
           </div>
         ))}
+        {/* Add New Portfolio card */}
+        <div
+          onClick={() => { setShowNewForm(true); setActivePortfolio(null); }}
+          style={{
+            minWidth: 180, padding: 18, cursor: "pointer", borderRadius: 12, flexShrink: 0,
+            border: "2px dashed rgba(0,191,165,0.35)", background: "transparent",
+            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8,
+            transition: "all 0.15s",
+          }}
+          onMouseEnter={e => { e.currentTarget.style.borderColor = T.teal; e.currentTarget.style.background = "rgba(0,191,165,0.04)"; }}
+          onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(0,191,165,0.35)"; e.currentTarget.style.background = "transparent"; }}
+        >
+          <div style={{ width: 36, height: 36, borderRadius: "50%", background: "rgba(0,191,165,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Plus size={18} color={T.teal} />
+          </div>
+          <span style={{ fontFamily: "Inter", fontWeight: 500, fontSize: "0.88rem", color: T.teal }}>New Portfolio</span>
+        </div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 20 }}>
-        {/* Allocation */}
-        <div className="card" style={{ padding: 24 }}>
-          <div className="sora" style={{ fontWeight: 700, fontSize: "1.1rem", marginBottom: 20 }}>Sector Allocation</div>
-          {sectors.map((s, i) => (
-            <div key={s.name} style={{ marginBottom: 18 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ width: 10, height: 10, borderRadius: 2, background: colors[i], display: "block" }} />
-                  <span style={{ fontWeight: 500, fontSize: "0.9rem" }}>{s.name}</span>
-                </div>
-                <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-                  <span className="mono" style={{ fontSize: "0.85rem", fontWeight: 600 }}>{s.val}</span>
-                  <span style={{ color: s.up ? T.teal : T.red, fontWeight: 600, fontSize: "0.82rem", width: 55, textAlign: "right" }}>{s.chg}</span>
-                  <span style={{ color: T.textSoft, fontSize: "0.8rem", width: 32, textAlign: "right" }}>{s.alloc}%</span>
-                </div>
+
+      {/* ── Change 3 & 4: Conditional content ── */}
+      {showNewForm ? (
+        // ── Change 4: New Portfolio Form ──
+        <div style={{ maxWidth: 640, margin: "0 auto" }} className="card">
+          <div style={{ padding: 32 }}>
+            {/* Card Header */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 }}>
+              <div>
+                <div className="sora" style={{ fontWeight: 800, fontSize: "1.4rem", marginBottom: 6, color: T.navy }}>Create New Portfolio</div>
+                <p style={{ color: T.textSoft, fontSize: "0.88rem" }}>Set up a new portfolio to track a separate investment strategy</p>
               </div>
-              <div className="progress-bar">
-                <div style={{ height: "100%", borderRadius: 3, background: colors[i], width: `${s.alloc}%` }} />
+              <button onClick={() => setShowNewForm(false)} style={{ border: "none", background: T.surfaceLow, borderRadius: 8, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+                <X size={15} color={T.textSoft} />
+              </button>
+            </div>
+
+            {/* Portfolio Name */}
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>Portfolio Name</div>
+              <input
+                className="input-field"
+                value={newPortfolio.name}
+                onChange={e => setNewPortfolio(p => ({ ...p, name: e.target.value }))}
+                placeholder="e.g. Retirement Fund, Tech Growth..."
+                style={{ width: "100%", padding: "10px 14px", fontSize: "0.9rem", color: T.text }}
+              />
+            </div>
+
+            {/* Portfolio Type */}
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 10 }}>Portfolio Type</div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {["Equity", "Debt", "Hybrid", "Gold & Commodities", "International", "Custom"].map(opt => (
+                  <button
+                    key={opt}
+                    onClick={() => setNewPortfolio(p => ({ ...p, type: opt }))}
+                    className={newPortfolio.type === opt ? "grad-btn" : "suggest-chip"}
+                    style={{ borderRadius: 20, padding: "6px 14px", fontSize: "0.82rem", fontWeight: 600 }}
+                  >{opt}</button>
+                ))}
               </div>
             </div>
-          ))}
+
+            {/* Risk Profile */}
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 10 }}>Risk Profile</div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {["Conservative", "Moderate", "Moderate-High", "Aggressive"].map(opt => (
+                  <button
+                    key={opt}
+                    onClick={() => setNewPortfolio(p => ({ ...p, riskProfile: opt }))}
+                    style={{
+                      borderRadius: 20, padding: "6px 16px", fontSize: "0.82rem", fontWeight: 600, cursor: "pointer", border: "none",
+                      background: newPortfolio.riskProfile === opt ? riskColors[opt] : "rgba(0,0,0,0.04)",
+                      color: newPortfolio.riskProfile === opt ? "white" : T.textMid,
+                      transition: "all 0.15s",
+                    }}
+                  >{opt}</button>
+                ))}
+              </div>
+            </div>
+
+            {/* Target Return + Invested Amount side by side */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>
+              <div>
+                <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>Target Annual Return</div>
+                <input
+                  className="input-field"
+                  value={newPortfolio.targetReturn}
+                  onChange={e => setNewPortfolio(p => ({ ...p, targetReturn: e.target.value }))}
+                  placeholder="e.g. 12%"
+                  style={{ width: "100%", padding: "10px 14px", fontSize: "0.9rem", fontFamily: "JetBrains Mono", color: T.text }}
+                />
+              </div>
+              <div>
+                <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>Initial Invested Amount</div>
+                <input
+                  className="input-field"
+                  value={newPortfolio.investedAmount}
+                  onChange={e => setNewPortfolio(p => ({ ...p, investedAmount: e.target.value }))}
+                  placeholder="e.g. ₹5,00,000"
+                  style={{ width: "100%", padding: "10px 14px", fontSize: "0.9rem", fontFamily: "JetBrains Mono", color: T.text }}
+                />
+              </div>
+            </div>
+
+            {/* Notes */}
+            <div style={{ marginBottom: 24 }}>
+              <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>Notes (Optional)</div>
+              <textarea
+                className="input-field"
+                rows={3}
+                value={newPortfolio.notes}
+                onChange={e => setNewPortfolio(p => ({ ...p, notes: e.target.value }))}
+                placeholder="Investment goals, strategy notes..."
+                style={{ width: "100%", padding: "10px 14px", fontSize: "0.88rem", color: T.text, resize: "vertical" }}
+              />
+            </div>
+
+            {/* Validation error */}
+            {formError && (
+              <div style={{ color: T.red, fontSize: "0.82rem", fontWeight: 500, marginBottom: 12 }}>{formError}</div>
+            )}
+
+            {/* Submit */}
+            <button
+              className="grad-btn"
+              onClick={handleCreatePortfolio}
+              style={{ width: "100%", borderRadius: 10, padding: 13, fontWeight: 700, fontSize: "0.9rem" }}
+            >Create Portfolio</button>
+
+            {/* Cancel link */}
+            <div
+              onClick={() => setShowNewForm(false)}
+              style={{ color: T.textSoft, fontSize: "0.82rem", cursor: "pointer", textAlign: "center", marginTop: 10 }}
+            >Cancel and go back</div>
+          </div>
         </div>
-        {/* Risk */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div className="card" style={{ padding: 20 }}>
-            <div className="sora" style={{ fontWeight: 700, fontSize: "1rem", marginBottom: 16 }}>Risk Analysis</div>
-            {[["Beta", "1.24", "Moderate"], ["Sharpe Ratio", "1.87", "Good"], ["Volatility", "18.3%", "Moderate"]].map(([l, v, r]) => (
-              <div key={l} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: `1px solid rgba(216,227,240,0.25)`, alignItems: "center" }}>
-                <span style={{ fontSize: "0.85rem", color: T.textMid }}>{l}</span>
-                <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                  <span className="mono" style={{ fontWeight: 700, fontSize: "0.9rem" }}>{v}</span>
-                  <span className="chip chip-teal">{r}</span>
-                </div>
+      ) : ap ? (
+        // ── Change 3: Existing portfolio detail driven by ap ──
+        <>
+          {/* Summary row */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 }}>
+            {[
+              ["Total Value",    ap.totalValue,    ap.dayGainPct, true],
+              ["Day's Gain",     ap.dayGain,       ap.dayGainPct, ap.dayGainPct.startsWith("+")],
+              ["Total Returns",  ap.totalReturns,  ap.returnsPct, ap.returnsPct.startsWith("+")],
+              ["Invested",       ap.invested,       null,         null],
+            ].map(([l, v, c, u]) => (
+              <div key={l} className="card" style={{ padding: "20px 22px" }}>
+                <div style={{ fontSize: "0.68rem", color: T.textSoft, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600, marginBottom: 8 }}>{l}</div>
+                <div className="mono" style={{ fontSize: "1.5rem", fontWeight: 700, color: T.navy }}>{v}</div>
+                {c && <div style={{ color: u ? T.teal : T.red, fontWeight: 600, fontSize: "0.8rem", marginTop: 4 }}>{c}</div>}
               </div>
             ))}
           </div>
-          <div className="card" style={{ padding: 20 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-              <Sparkles size={14} color={T.teal} />
-              <span className="sora" style={{ fontWeight: 700, fontSize: "0.95rem" }}>AI Recommendations</span>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 20 }}>
+            {/* Allocation */}
+            <div className="card" style={{ padding: 24 }}>
+              <div className="sora" style={{ fontWeight: 700, fontSize: "1.1rem", marginBottom: 20 }}>Sector Allocation</div>
+              {sectors.map((s, i) => (
+                <div key={s.name} style={{ marginBottom: 18 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ width: 10, height: 10, borderRadius: 2, background: colors[i], display: "block" }} />
+                      <span style={{ fontWeight: 500, fontSize: "0.9rem" }}>{s.name}</span>
+                    </div>
+                    <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+                      <span className="mono" style={{ fontSize: "0.85rem", fontWeight: 600 }}>{s.val}</span>
+                      <span style={{ color: s.up ? T.teal : T.red, fontWeight: 600, fontSize: "0.82rem", width: 55, textAlign: "right" }}>{s.chg}</span>
+                      <span style={{ color: T.textSoft, fontSize: "0.8rem", width: 32, textAlign: "right" }}>{s.alloc}%</span>
+                    </div>
+                  </div>
+                  <div className="progress-bar">
+                    <div style={{ height: "100%", borderRadius: 3, background: colors[i], width: `${s.alloc}%` }} />
+                  </div>
+                </div>
+              ))}
             </div>
-            {["Consider rebalancing energy exposure given geopolitical risks.", "Your renewables allocation is well-positioned for Q2 policy announcements."].map((r, i) => (
-              <div key={i} style={{ display: "flex", gap: 8, padding: "8px 0", borderBottom: i === 0 ? `1px solid rgba(216,227,240,0.25)` : "none" }}>
-                <ChevronRight size={14} color={T.teal} style={{ marginTop: 2, flexShrink: 0 }} />
-                <p style={{ fontSize: "0.82rem", color: T.textMid, lineHeight: 1.5 }}>{r}</p>
+            {/* Risk */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div className="card" style={{ padding: 20 }}>
+                <div className="sora" style={{ fontWeight: 700, fontSize: "1rem", marginBottom: 16 }}>Risk Analysis</div>
+                {[["Beta", "1.24", "Moderate"], ["Sharpe Ratio", "1.87", "Good"], ["Volatility", "18.3%", "Moderate"]].map(([l, v, r]) => (
+                  <div key={l} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: `1px solid rgba(216,227,240,0.25)`, alignItems: "center" }}>
+                    <span style={{ fontSize: "0.85rem", color: T.textMid }}>{l}</span>
+                    <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                      <span className="mono" style={{ fontWeight: 700, fontSize: "0.9rem" }}>{v}</span>
+                      <span className="chip chip-teal">{r}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
+              <div className="card" style={{ padding: 20 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+                  <Sparkles size={14} color={T.teal} />
+                  <span className="sora" style={{ fontWeight: 700, fontSize: "0.95rem" }}>AI Recommendations</span>
+                </div>
+                {["Consider rebalancing energy exposure given geopolitical risks.", "Your renewables allocation is well-positioned for Q2 policy announcements."].map((r, i) => (
+                  <div key={i} style={{ display: "flex", gap: 8, padding: "8px 0", borderBottom: i === 0 ? `1px solid rgba(216,227,240,0.25)` : "none" }}>
+                    <ChevronRight size={14} color={T.teal} style={{ marginTop: 2, flexShrink: 0 }} />
+                    <p style={{ fontSize: "0.82rem", color: T.textMid, lineHeight: 1.5 }}>{r}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </>
+      ) : null}
     </div>
   );
 }

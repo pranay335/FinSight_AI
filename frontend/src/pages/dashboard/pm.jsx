@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import ReactMarkdown from "react-markdown";
 import {
   LayoutDashboard, Sigma, Crosshair, Boxes, FlaskConical, GitBranch, Shield, Bot, Newspaper,
   Search, Bell, Settings, UserCheck, ChevronDown, TrendingUp, TrendingDown, Zap, AlertTriangle,
@@ -44,6 +45,23 @@ const css = `
   
   .card-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(11,28,63,0.12); }
   .btn-hover:active { transform: scale(0.97); }
+
+  /* ── AI Markdown prose styles ── */
+  .ai-markdown p { margin: 0 0 0.6em 0; }
+  .ai-markdown p:last-child { margin-bottom: 0; }
+  .ai-markdown ul, .ai-markdown ol { padding-left: 1.4em; margin: 0 0 0.7em 0; }
+  .ai-markdown li { margin-bottom: 0.25em; line-height: 1.65; }
+  .ai-markdown h2 { font-size: 0.95rem; font-weight: 700; margin: 0.9em 0 0.4em; color: ${C.navy}; }
+  .ai-markdown h3 { font-size: 0.88rem; font-weight: 700; margin: 0.7em 0 0.3em; color: ${C.navy}; }
+  .ai-markdown strong { font-weight: 700; color: ${C.navy}; }
+  .ai-markdown code { background: rgba(235,241,250,1); border-radius: 4px; padding: 1px 5px; font-family: 'JetBrains Mono', monospace; font-size: 0.83em; color: ${C.teal}; }
+  .ai-markdown blockquote { border-left: 3px solid ${C.amber}; margin: 0.6em 0; padding: 6px 12px; background: rgba(245,158,11,0.05); color: ${C.soft}; border-radius: 0 6px 6px 0; }
+  .ai-markdown hr { border: none; border-top: 1px solid rgba(216,227,240,0.5); margin: 10px 0; }
+  /* ── Sources accordion ── */
+  .sources-block p { margin: 0 0 0.35em 0; }
+  .sources-block code { font-size: 0.8em; }
+  details[open] .sources-arrow { transform: rotate(90deg); }
+  .sources-arrow { transition: transform 0.2s ease; display: inline-flex; }
 `;
 
 const nav = [
@@ -565,17 +583,79 @@ function AIResearchPage() {
     <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", height: "calc(100vh - 80px)" }}>
       <div style={{ display: "flex", flexDirection: "column", background: "white", borderRight: `1px solid ${C.border}` }}>
         <div ref={scrollRef} className="no-scrollbar" style={{ flex: 1, overflow: "auto", padding: 24, display: "flex", flexDirection: "column", gap: 24 }}>
-          {messages.map((m, i) => (
-            <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start", gap: 12 }}>
-              {m.role === "ai" && <div style={{ width: 32, height: 32, borderRadius: "50%", background: C.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Bot size={16} color="white" /></div>}
-              <div style={{ maxWidth: "70%", padding: "12px 16px", borderRadius: m.role === "user" ? "16px 4px 16px 16px" : "4px 16px 16px 16px", background: m.role === "user" ? C.navy : C.panel, color: m.role === "user" ? "white" : C.text, fontSize: "0.85rem", boxShadow: m.role === "ai" ? C.shadow : "none" }}>
-                {m.isTyping ? <div style={{ display: "flex", gap: 4 }}><span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" /></div> : m.content}
-                {m.citations?.length > 0 && <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  {m.citations.map(c => <span key={c} style={{ fontSize: "0.6rem", background: "rgba(0,191,165,0.1)", color: C.teal, padding: "2px 8px", borderRadius: 4, fontWeight: 700 }}>{c}</span>)}
-                </div>}
+          {messages.map((m, i) => {
+            // ── Typing indicator ──
+            if (m.isTyping) return (
+              <div key={i} style={{ display: "flex", gap: 12 }}>
+                <div style={{ width: 32, height: 32, borderRadius: "50%", background: C.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Bot size={16} color="white" /></div>
+                <div style={{ padding: "12px 16px", borderRadius: "4px 16px 16px 16px", background: C.panel, boxShadow: C.shadow }}>
+                  <div style={{ display: "flex", gap: 4 }}><span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" /></div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+            // ── User message ──
+            if (m.role === "user") return (
+              <div key={i} style={{ display: "flex", justifyContent: "flex-end" }}>
+                <div style={{ maxWidth: "70%", padding: "12px 16px", borderRadius: "16px 4px 16px 16px", background: C.navy, color: "white", fontSize: "0.85rem", lineHeight: 1.6 }}>
+                  {m.content}
+                </div>
+              </div>
+            );
+            // ── Layer 2: Split response at Sources & Compliance delimiter ──
+            const SOURCES_DELIMITER = /---\s*\*\*Sources[^*]*\*\*|Sources\s*&\s*Compliance\s*:/i;
+            let mainContent = m.content || "";
+            let sourcesContent = null;
+            const delimMatch = mainContent.search(SOURCES_DELIMITER);
+            if (delimMatch !== -1) {
+              sourcesContent = mainContent.slice(delimMatch).trim();
+              mainContent = mainContent.slice(0, delimMatch).trim();
+            }
+            // ── AI message with markdown + accordion ──
+            return (
+              <div key={i} style={{ display: "flex", gap: 12 }}>
+                <div style={{ width: 32, height: 32, borderRadius: "50%", background: C.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Bot size={16} color="white" /></div>
+                <div style={{ maxWidth: "75%", padding: "12px 16px", borderRadius: "4px 16px 16px 16px", background: C.panel, boxShadow: C.shadow }}>
+                  {/* ── Main structured answer ── */}
+                  <div className="ai-markdown" style={{ fontSize: "0.88rem", lineHeight: 1.7, color: C.text }}>
+                    <ReactMarkdown>{mainContent}</ReactMarkdown>
+                  </div>
+                  {/* ── Layer 3: Collapsible Sources & Compliance accordion ── */}
+                  {sourcesContent && (
+                    <details style={{ marginTop: 14, borderTop: "1px solid rgba(216,227,240,0.5)", paddingTop: 12 }}>
+                      <summary style={{
+                        cursor: "pointer", fontSize: "0.72rem", fontWeight: 700,
+                        letterSpacing: "0.06em", textTransform: "uppercase",
+                        color: C.soft, display: "flex", alignItems: "center", gap: 6,
+                        listStyle: "none", userSelect: "none"
+                      }}>
+                        <span style={{
+                          display: "inline-flex", alignItems: "center", justifyContent: "center",
+                          width: 16, height: 16, borderRadius: "50%", border: `1px solid ${C.soft}`,
+                          fontSize: "0.6rem", color: C.soft
+                        }} className="sources-arrow">▶</span>
+                        Sources &amp; Compliance
+                      </summary>
+                      <div className="ai-markdown sources-block" style={{
+                        marginTop: 10, fontSize: "0.78rem", lineHeight: 1.6,
+                        color: C.soft,
+                        background: "rgba(0,107,92,0.04)",
+                        border: "1px solid rgba(0,107,92,0.1)",
+                        borderRadius: 8, padding: "10px 14px"
+                      }}>
+                        <ReactMarkdown>{sourcesContent}</ReactMarkdown>
+                      </div>
+                    </details>
+                  )}
+                  {/* ── Fallback citation chips if no sources block ── */}
+                  {!sourcesContent && m.citations?.length > 0 && (
+                    <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      {m.citations.map(c => <span key={c} style={{ fontSize: "0.6rem", background: "rgba(0,191,165,0.1)", color: C.teal, padding: "2px 8px", borderRadius: 4, fontWeight: 700 }}>{c}</span>)}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
         <div style={{ padding: 24, borderTop: `1px solid ${C.border}` }}>
           <div style={{ display: "flex", gap: 12, background: C.panel, padding: "8px 16px", borderRadius: 12, border: `1px solid ${C.border}` }}>
